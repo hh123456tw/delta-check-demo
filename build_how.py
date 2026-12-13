@@ -4,6 +4,7 @@ from html import escape
 from pathlib import Path
 
 M, E, G = (json.loads(Path("data", f).read_text(encoding="utf-8")) for f in ("measured.json", "eval.json", "rules.json"))
+PICKS = json.loads(Path("data/picks.json").read_text(encoding="utf-8"))
 P, Q, H, D = M["pipeline"], M["sql"], M["model"], M["monitor"]
 assert P["lost"] == P["twice"] == Q["cut_found"] == M["false_alarms"][0] == 0
 
@@ -66,7 +67,7 @@ STEPS = [
      "直接用新結果蓋掉舊的。這樣以後查不到報告改過什麼。",
      flow("LIS|姓名、身分證不送出", "*病歷號換成代碼", f"每批 {P['size']} 筆", "檢查格式|去掉重複", "資料庫|新舊版本都留"),
      [(f"{P['source']:,}", "筆，抓到一半斷線再接著抓"), ("0", f"筆重複，沒處理的話會多 {P['twice_without']} 筆"), ("0", "筆漏掉")],
-     "這裡的 LIS 是模擬的。病歷號換成代碼後，有金鑰的人還是查得到是誰。",
+     "這裡的 LIS 是模擬的。病歷號換成代碼後，有金鑰的人還是查得到是誰。示範資料的日期被移到未來，所以沒有檢查「修改時間比今天還晚」的資料。",
      [("pipeline.py", "分批、續抓、去重、留版本"), ("deidentify.py", "換代碼"), ("tests/test_pipeline.py", "四個地方各斷線一次")]),
     ("異常提示", "鉀驗出 25 還是要處理，先確認抗凝血劑。複檢回來是 4.3，原本的 25 也不刪，標成疑似錯誤。",
      f"把門檻降到 5%。標籤貼錯可以抓到 {LOOSE['swapped']:.0f}%，可是平常每 100 筆也會跳 {LOOSE['usual']:.0f} 次提醒，看久了就不會理它。",
@@ -88,20 +89,20 @@ STEPS = [
      [(f"{H['events']}", f"次血紅素掉 2 以上，來自 {H['people']} 位病人"), ("60 輪", "每輪換一批病人來考")],
      "資料只有 100 位住院病人，不能直接拿去用在健檢。血紅素掉了也不一定是出血。",
      [("hb_risk.py", "資料表、模型與兩種切法"), ("hb_more_patients.py", "病人數與分數"), ("tests/test_hb_risk.py", "沒有用到未來或別人的資料")]),
-    ("AI 摘要與 SOP 問答", "AI 寫完，程式要拿去和原始資料對，不對就叫它再寫一次。要寫原因就要有出處，像 RAG 那樣。",
-     "只在提示詞裡叫 AI 不要亂寫。它寫錯的時候，沒有人會知道。",
-     flow("AI 寫摘要", "*程式核對|數字、處置、出處", "!不對：重寫|告訴它錯在哪", "再核對一次", "通過才顯示|否則用固定句子")
-     + bars([("SOP 有寫：答對並附出處", E["yes"][0], f"{E['yes'][0]}／{E['yes'][1]}", ""), ("SOP 沒寫：說查不到", E["no"][0], f"{E['no'][0]}／{E['no'][1]}", "")], E["yes"][1]),
-     [("9／9", "種故意寫錯的摘要，都抓到"), (f"{E['summary'][0]}／{E['summary'][1]}", "份 AI 寫的摘要，核對通過"), (f"{E['questions']}", "題 SOP 問題，一半是 SOP 沒寫的")],
-     "題目不多，SOP 也是編的示範文件。如果 AI 引用對了卻解釋錯，程式抓不到，所以畫面會把原文放在旁邊。",
-     [("summary.py", "核對、重寫、固定句子"), ("sop.py", "找段落、核對原文"), ("eval_llm.py", "固定題庫")]),
+    ("AI 找 SOP", "數值和怎麼處理由程式的規則決定。AI 只挑要看哪一段 SOP，畫面顯示那一段的原文。",
+     "讓 AI 寫摘要，再用程式檢查。審查時試了一句「不屬於危急值，不需要立即通知」，檢查程式居然放行。",
+     flow("一筆結果|規則先判斷", "AI 挑一段 SOP", "*程式確認|真的有這一段", "顯示整段原文", "醫檢師判斷|適不適用")
+     + '<h3>SOP 問答，用固定題目測</h3>' + bars([("SOP 有寫：答對並附出處", E["yes"][0], f"{E['yes'][0]}／{E['yes'][1]}", ""), ("SOP 沒寫：說查不到", E["no"][0], f"{E['no'][0]}／{E['no'][1]}", "")], E["yes"][1]),
+     [(f"{len(PICKS)}", "筆危急或變化過大的結果，AI 都挑到一段 SOP"), (f"{E['questions']}", "題 SOP 問題，一半是 SOP 沒寫的，每題問三次")],
+     "AI 還是可能挑錯段落，所以畫面寫明由醫檢師判斷。示範的 SOP 只有 7 段，也是編的，SOP 多的時候要重新測。",
+     [("sop.py", "挑段落、問答、核對原文"), ("eval_llm.py", "固定題目"), ("tests/test_sop.py", "AI 亂回時怎麼辦")]),
     ("每天監控", "整批擋下來，通知資訊人員。數值本來就不對，叫醫檢師一筆一筆看也沒有用。",
      "只檢查每一筆的格式。下面三種壞資料格式都對，會全部收進來。",
      days(), [("3／3", "種壞資料，都擋下來"), (f"{M['false_alarms'][0]}／{M['false_alarms'][1]}", "批正常資料被誤擋"), ("0", "筆漏掉，資料修好後重跑")],
      "多少算異常是示範用的設定，要看院內平常的資料再調。現在會擋住並記下原因，通知和排程還沒接。",
      [("monitor.py", "整體的三個數字"), ("daily.py", "擋住、記錄、人工放行"), ("tests/test_daily.py", "擋住後修好，一筆不漏")]),
 ]
-assert all(d["why"] for k, d in D.items() if k != "平常") and E["no"][0] == E["no"][1] and E["summary"][0] == E["summary"][1]
+assert all(d["why"] for k, d in D.items() if k != "平常") and E["no"][0] == E["no"][1]
 
 def diagram(label, height, boxes, lines):
     """boxes：（x, y, 樣式, 標題, 說明）；lines：（折線座標, 是否虛線）。"""
@@ -117,29 +118,30 @@ USE = diagram("醫檢師的操作流程：從待審清單點開一筆，判斷�
      (814, 65, "", "已處理", "按錯可以復原"), (814, 242, "", "輸入複檢結果", "原本那筆留著")],
     [("144,160 182,160", 0), ("324,160 362,160", 0), ("504,160 544,160 544,42 582,42", 0), ("504,160 582,160", 0), ("504,160 544,160 544,278 582,278", 0),
      ("724,42 768,42 768,101 812,101", 0), ("724,160 768,160 768,101 812,101", 0), ("724,278 812,278", 0), ("884,314 884,338 254,338 254,198", 0)])
-ARCH = diagram("系統架構：LIS 的資料經過接收、每天檢查後存進資料庫，再由判斷規則與 AI 摘要送到審核畫面", 240,
+ARCH = diagram("系統架構：LIS 的資料經過接收、每天檢查後存進資料庫，再由判斷規則與 AI 找到的 SOP 送到審核畫面", 240,
     [(4, 8, "out", "醫院的 LIS", "現在用模擬的"), (174, 8, "", "接收資料", "拿掉姓名、去重複"), (344, 8, "", "每天檢查", "看整批正不正常"), (514, 8, "", "檢驗資料庫", "新舊版本都留"), (684, 8, "key", "判斷規則", "和上一次比"), (854, 8, "", "審核畫面", "醫檢師使用"),
-     (344, 150, "stop", "整批擋下來", "記下原因"), (514, 150, "", "SOP 文件", "示範用"), (684, 150, "", "AI 摘要", "程式核對後才用")],
+     (344, 150, "stop", "整批擋下來", "記下原因"), (514, 150, "", "SOP 文件", "示範用"), (684, 150, "", "AI 找 SOP", "只挑段落，不寫字")],
     [("144,44 172,44", 1), ("314,44 342,44", 0), ("484,44 512,44", 0), ("654,44 682,44", 1), ("824,44 852,44", 0), ("414,80 414,148", 0), ("654,186 682,186", 0), ("754,80 754,148", 0), ("824,186 924,186 924,82", 1)])
 PARTS_OF = [("接收資料", "分批抓 LIS 的結果，拿掉姓名和身分證，斷線可以接著抓", "Python、SQLite", 1),
             ("每天檢查", "看整批的筆數、空值、危急值，不正常就不寫進資料庫", "Python", 6),
             ("判斷規則", "和上一次比，分成危急、變化過大、正常等六種", "Python API、SQL", 2),
             ("審核畫面", "急的排前面，醫檢師按放行或留住複檢", "HTML、JavaScript", 2),
-            ("AI 摘要", "用一段話整理結果，需要時附上 SOP 原文", "DeepSeek、關鍵字搜尋 SOP", 5),
+            ("AI 找 SOP", "挑出這一筆該看哪一段，畫面顯示原文", "DeepSeek", 5),
             ("風險預測", "試做，預測血紅素會不會大幅下降，還沒放進畫面", "scikit-learn", 4)]
 FLOW = [("先弄清楚問題", "誰會用、現在卡在哪裡、做錯會有什麼後果。", "手邊沒有醫檢師可以問，所以規則先查文獻，把要請醫檢師確認的地方列出來。"),
         ("決定規則和做法", "AI 可以列選項，要選哪個由我決定。", "姓名和身分證不進系統。報告更正後舊的要留。鉀 25 也要處理，不能當成打錯字。"),
         ("請 AI 寫程式和測試", "一次做一小塊，程式和測試一起寫。", f"照上面的表分開做，目前有 {M['tests']} 個自動測試。"),
         ("用資料實測", "先跑正常的，再故意弄壞，看它會不會出錯。", f"抓到一半斷線再接著抓，結果多存了 {P['twice_without']} 筆。"),
-        ("照結果修改", "改完把這個錯誤寫成測試，以後再發生就會知道。", "用編號去掉重複的。之後在四個地方各斷線一次，都沒有多也沒有少。")]
+        ("照結果修改", "改完把這個錯誤寫成測試，以後再發生就會知道。", "用編號去掉重複的。之後在四個地方各斷線一次，都沒有多也沒有少。"),
+        ("請多個 AI 交叉審查", "不同的模型各自想辦法弄壞它。問題要重跑得出來，才算數。", "Opus、Sonnet、GPT 找到 11 個原本測試沒抓到的問題，都修好並補了測試。最嚴重的是複檢結果會記到另一位病人名下。")]
 STAGES = "".join(f"<li><h3>{a}</h3><p>{b}</p><p class=\"here\"><b>這個專案</b>{c}</p></li>" for a, b, c in FLOW)
 CHANGED = [("報告更正", "模擬把 8.8 更正成 4.2，系統沒發現", "改用最後修改時間來抓，新舊兩份都留", 1),
            ("病歷號保護", "只做雜湊的話，4.6 秒就猜得回來", "加一把金鑰，放在 LIS 那邊", 1),
            ("查詢速度", f"300 萬筆全部比要 {ms(Q['all'])} 毫秒", f"只比今晚有驗的病人，再加索引，{ms(Q['index'])} 毫秒，結果一樣", 3),
            ("要不要用模型", f"換成沒看過的病人，分數從 {H['random']:.2f} 掉到 {H['patient']:.2f}，只看血紅素還有 {H['simple']:.2f}", "先不用，等有更多院內資料再試", 4),
-           ("AI 亂寫原因", "測試時故意加一句「可能是腎衰竭」，程式沒抓到", "要寫原因就得附 SOP 原文，程式會核對", 5),
+           ("AI 寫摘要", "審查時放進一句「不屬於危急值，不需要立即通知」，檢查程式沒抓到", "不讓 AI 寫判斷，只讓它找 SOP，畫面顯示原文", 5),
            ("整批資料壞掉", "小數點跑掉時，每一筆的格式都還是對的", "多檢查整批的數字，不正常就整批擋下來", 6)]
-SHORT = ["斷線後接著抓，不會重複，也不收姓名", "鉀 25 這種結果要怎麼處理，門檻怎麼選", f"從 {ms(Q['all'])} 毫秒改到 {ms(Q['index'])} 毫秒", "試過一個模型，目前不用", "AI 寫的摘要，程式會再對一次", "整批資料怪怪的就先擋下來"]
+SHORT = ["斷線後接著抓，不會重複，也不收姓名", "鉀 25 這種結果要怎麼處理，門檻怎麼選", f"從 {ms(Q['all'])} 毫秒改到 {ms(Q['index'])} 毫秒", "試過一個模型，目前不用", "AI 只挑段落，不寫判斷", "整批資料怪怪的就先擋下來"]
 PARTS = "".join(f'''<details class="step" id="p{i}"><summary><h3><span>{i}</span>{name}</h3><small>{SHORT[i - 1]}</small></summary>
 <div class="choose"><div class="mine"><h3>我的決定</h3><p>{mine}</p></div><div class="not"><h3>沒有這樣做</h3><p>{other}</p></div></div><div class="chart">{chart}</div>
 <div class="check"><h3>測試結果</h3><dl>{"".join(f"<div><dt>{n}</dt><dd>{t}</dd></div>" for n, t in proof)}</dl><p class="limit"><b>還不能保證的</b>{limit}</p></div><div class="code">{code(*files)}</div></details>''' for i, (name, mine, other, chart, proof, limit, files) in enumerate(STEPS, 1))
@@ -179,13 +181,13 @@ Path("how.html").write_text(f"""<!doctype html>
 <p>資料來自公開的去識別化住院資料 MIMIC-IV Demo，共 100 位病人。</p></div><a href="index.html"><img src="product-first.png" width="1280" height="800" alt="審核工作台畫面：左邊是待審清單，右邊是這一筆的結果、趨勢和建議"></a></div></section>
 <section id="use"><h2>醫檢師怎麼用</h2>{USE}</section>
 <section id="parts"><h2>系統架構</h2><p class="key lines"><span class="a">已經會動</span><span class="b">還沒接</span></p>{ARCH}{table(["部分", "做什麼", "用什麼", "細節"], [(a, b, c, f'<a href="#p{k}">看細節</a>') for a, b, c, k in PARTS_OF])}
-<p class="note">網頁上的資料和 AI 摘要是事先產生好的。LIS 的格式和連線方式要看院內怎麼提供，所以先用模擬的介面把前後做好。</p></section>
+<p class="note">網頁上的資料和 AI 挑的 SOP 是事先產生好的。LIS 的格式和連線方式要看院內怎麼提供，所以先用模擬的介面把前後做好。</p></section>
 <section id="flow"><h2>我的開發流程</h2><ol class="stages">{STAGES}</ol></section>
 <section id="decisions"><h2>做的時候改過的決定</h2>{table(["項目", "測到什麼", "最後怎麼做", "細節"], [(a, b, c, f'<a href="#p{k}">看細節</a>') for a, b, c, k in CHANGED])}</section>
 <section id="build"><h2>怎麼確認 AI 寫的程式沒問題</h2><dl class="build">{"".join(f"<div><dt>{a}</dt><dd>{b}</dd></div>" for a, b in BUILD)}</dl></section>
 <section id="steps"><h2>各部分的細節和程式</h2>
 {PARTS}</section>
 </main>
-<footer><div class="w"><p>門檻：<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7755783/">Hong et al., 2020, J Clin Lab Anal 34:e23550</a>，表 2（±1.2 mEq/L）、表 3（RCV 99%，17.55%）。危急值：<a href="https://www.childrensmn.org/Manuals/Lab/chemistry/potassium-(k).pdf">明尼蘇達兒童醫院檢驗手冊</a>。</p><p>標籤貼錯是模擬：把這次結果換成另一位病人的，每輪 100 筆，跑 300 輪。</p><p>檢驗資料：<a href="https://physionet.org/content/mimic-iv-demo/2.2/">MIMIC-IV Clinical Database Demo 2.2</a>（100 位住院病人，已去識別化，ODbL 1.0）。示範用途，未用於臨床。</p></div></footer><script>const open=()=>{{const d=document.querySelector(location.hash||"#none");if(d?.matches("details")){{d.open=true;d.scrollIntoView()}}}};addEventListener("hashchange",open);open();document.querySelectorAll('a[href^="#p"]').forEach(a=>a.addEventListener("click",()=>setTimeout(open)))</script></body></html>
+<footer id="sources"><div class="w"><p>門檻：<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7755783/">Hong et al., 2020, J Clin Lab Anal 34:e23550</a>，表 2（±1.2 mEq/L）、表 3（RCV 99%，17.55%）。危急值：<a href="https://www.childrensmn.org/Manuals/Lab/chemistry/potassium-(k).pdf">明尼蘇達兒童醫院檢驗手冊</a>。</p><p>標籤貼錯是模擬：把這次結果換成另一位病人的，每輪 100 筆，跑 300 輪。</p><p>檢驗資料：<a href="https://physionet.org/content/mimic-iv-demo/2.2/">MIMIC-IV Clinical Database Demo 2.2</a>（100 位住院病人，已去識別化，ODbL 1.0）。示範用途，未用於臨床。</p></div></footer><script>const open=()=>{{const d=document.querySelector(location.hash||"#none");if(d?.matches("details")){{d.open=true;d.scrollIntoView()}}}};addEventListener("hashchange",open);open();document.querySelectorAll('a[href^="#p"]').forEach(a=>a.addEventListener("click",()=>setTimeout(open)))</script></body></html>
 """, encoding="utf-8")
 print("how.html")

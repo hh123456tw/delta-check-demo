@@ -192,22 +192,23 @@ with sync_playwright() as p:
     assert not g.evaluate("document.getElementById('dlg').open")
     fits(g, "工作台")
 
-    # AI 摘要：補充說明旁邊要有出處與原文
+    # 相關 SOP：顯示整段原文；連不到檢查服務時不能出現
     s = tab()
     s.goto(BASE + "index.html")
     ready(s)
-    with_ai = [c for c in cases if c.get("ai")]
-    assert any("note" in c["ai"] for c in with_ai)
-    for c in with_ai:
+    with_sop = [c for c in cases if c.get("sop")]
+    assert len(with_sop) == 10
+    for c in with_sop:
         s.click(f'.row[data-id="{c["id"]}"]')
-        shown = s.inner_text(".ai")
-        assert all(text in shown for text in c["ai"].values()), c["id"]
+        assert all(text in s.inner_text(".ai") for text in c["sop"]), c["id"]
 
     # 斷線：沒有燈號、不能放行；接回來後可以重試
     off = tab()
     off.route("**/api/check", lambda r: r.abort())
     off.goto(BASE + "index.html")
     off.wait_for_selector("#alert:not([hidden])")
+    off.click(f'.row[data-id="{with_sop[0]["id"]}"]')
+    assert off.locator(".ai").count() == 0
     assert list(off.evaluate(GROUPS)) == ["還沒檢查"] and off.locator(".pill.紅,.pill.黃,.pill.綠,.pill.crit").count() == 0
     assert off.eval_on_selector_all("[data-act]", "a=>a.map(x=>x.dataset.act)") == ["留住複檢"]
     off.keyboard.press("Tab")
@@ -249,6 +250,29 @@ with sync_playwright() as p:
     m.click("#back")
     m.wait_for_selector(".queue", state="visible")
 
+    # 取消複檢後，慢回來的結果不能記到別筆（多 agent 審查找到的）
+    s = b.new_page()
+    s.goto(g.url)
+    ready(s)
+    first, second = s.eval_on_selector_all(".row", "r=>r.slice(0,2).map(x=>x.dataset.id)")
+    s.evaluate("real=window.fetch;window.fetch=(...a)=>new Promise(r=>setTimeout(r,900)).then(()=>real(...a))")
+    for i in (first, second):
+        s.click(f'.row[data-id="{i}"]')
+        s.click('[data-act="留住複檢"]')
+        s.click(f'.row[data-id="{i}"]')
+        s.click("#redo")
+        if i == first:
+            s.fill("[name=current]", "4.4")
+            s.keyboard.press("Enter")
+            s.click("#cancel")
+    s.wait_for_timeout(1500)
+    assert s.locator("#dlg[open]").count() == 1 and s.locator(".row").count() == 24
+    s.fill("[name=current]", "4.5")
+    s.keyboard.press("Enter")
+    s.wait_for_selector("#dlg", state="hidden")
+    assert s.locator(".row").count() == 25 and second in s.inner_text(".who")
+    s.close()
+
     # 說明頁
     g.click("a[href='how.html']")
     g.wait_for_selector("#p6")
@@ -268,6 +292,9 @@ with sync_playwright() as p:
         d.locator("summary").click()
         assert d.locator("pre").inner_text().strip()
     fits(g, "總結頁展開程式")
+    for page in ("index.html", "how.html"):
+        for link in set(re.findall(r'href="(?!https?:|data:|\$)([^"#]+)', Path(page).read_text(encoding="utf-8"))):
+            assert Path(link).exists(), (page, link)
     g.click("a.go")
     ready(g)
     assert not errors and not outside, (errors, outside)

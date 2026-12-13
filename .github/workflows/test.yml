@@ -1,0 +1,17 @@
+name: test
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: python -m pytest -q tests
+      - name: 重新產生兩個網頁，內容要和提交的相同
+        run: python build_page.py && python build_how.py && git diff --exit-code -- index.html how.html data

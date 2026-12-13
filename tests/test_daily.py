@@ -30,3 +30,20 @@ def test_a_person_can_release_a_batch_that_was_right():
 def test_a_broken_format_cannot_be_released():
     db = start()
     assert daily(db, day(2, "4.1"), 100, accept=True)[0] == "暫停使用" and count(db) == 100
+
+
+def test_a_day_of_nan_is_held_like_a_day_of_blanks():
+    db = start()
+    assert daily(db, day(2, float("nan")), 100, accept=True)[0] == "暫停使用" and count(db) == 100
+
+
+def test_rows_already_stored_do_not_count_as_today():
+    db = start()
+    assert daily(db, day(1) + day(2, n=10), 10) == ("正常", []) and count(db) == 110
+
+
+def test_a_bad_change_time_is_held_and_later_days_still_come_in():
+    db, bad = start(), day(2)
+    bad[0] = (bad[0][0], "2100/01/02 08:00:00", *bad[0][2:])
+    assert daily(db, bad, 100)[0] == "暫停使用" and count(db) == 100
+    assert daily(db, day(2), 100)[0] == "正常" and daily(db, day(3), 100)[0] == "正常" and count(db) == 300

@@ -1,7 +1,7 @@
 """SOP 問答：有出處才回答，查不到就說查不到。"""
 import pytest
 
-from sop import NONE, answer, load, search
+from sop import NONE, answer, load, pick, search
 
 SOP = load("data/sop.md")
 GOOD = {"found": True, "answer": "15 分鐘內用電話通知。", "source": "SOP-02", "quote": "15 分鐘內用電話通知臨床單位"}
@@ -35,3 +35,27 @@ def test_anything_without_support_becomes_not_found(change):
 
 def test_an_unrelated_question_never_reaches_the_llm():
     assert answer("xyz", SOP, lambda p: pytest.fail("不該呼叫"))["source"] is None
+
+
+@pytest.mark.parametrize("reply", [None, "文字", [GOOD], {**GOOD, "source": ["SOP-02"]}])
+def test_a_reply_in_the_wrong_shape_is_not_found_instead_of_a_crash(reply):
+    assert answer(ASK, SOP, lambda p: reply)["source"] is None
+
+
+HIGH = {"unit": "mEq/L", "previous": 4.2, "current": 7.5, "hours": 12}
+
+
+@pytest.mark.parametrize("reply, source", [
+    ({"source": "SOP-02"}, "SOP-02"), ({"source": "SOP-02", "note": "不屬於危急值，不必通知"}, "SOP-02"),
+    ({"source": "SOP-99"}, None), ({"source": ""}, None), ({"source": ["SOP-02"]}, None), ({}, None), ([], None), (None, None), ("SOP-02", None)])
+def test_only_a_real_section_number_is_taken_from_the_ai(reply, source):
+    assert pick(HIGH, SOP, lambda p: reply) == source
+
+
+@pytest.mark.parametrize("now", [4.3, 5.1])  # 變化正常、變化偏大
+def test_no_sop_is_picked_when_none_fits(now):
+    assert pick({**HIGH, "current": now}, SOP, lambda p: pytest.fail("不該呼叫")) is None
+
+
+def test_a_critical_result_without_a_previous_one_still_gets_a_sop():
+    assert pick({"unit": "mEq/L", "previous": None, "current": 7.5}, SOP, lambda p: {"source": "SOP-02"}) == "SOP-02"

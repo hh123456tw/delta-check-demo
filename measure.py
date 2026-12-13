@@ -25,14 +25,15 @@ run(db, source)
 saved, unique = db.execute("SELECT COUNT(*), COUNT(DISTINCT id) FROM result").fetchone()
 out["pipeline"] = {"source": len(source), "lost": len(source) - unique, "twice": saved - unique, "patients": db.execute("SELECT COUNT(DISTINCT patient) FROM result").fetchone()[0], "size": SIZE}
 
-keep, pipeline.TABLES = pipeline.TABLES, pipeline.TABLES.replace("PRIMARY KEY (id, changed)", "CHECK (1)")  # 拿掉去重再跑一次
+keep = pipeline.TABLES, pipeline.fresh  # 拿掉去重再跑一次
+pipeline.TABLES, pipeline.fresh = pipeline.TABLES.replace("UNIQUE ", ""), lambda db, rows, last: rows
 raw = sqlite3.connect(":memory:")
 try:
     run(raw, source, break_at=4)
 except Broken:
     pass
 run(raw, source)
-pipeline.TABLES = keep
+pipeline.TABLES, pipeline.fresh = keep
 out["pipeline"]["twice_without"] = raw.execute("SELECT COUNT(*) - COUNT(DISTINCT id) FROM result").fetchone()[0]
 
 

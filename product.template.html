@@ -112,8 +112,8 @@ function detail(){const x=picked;if(!x){$("info").innerHTML='<p class="empty">�
   $("info").innerHTML=`<button type="button" class="btn back" id="back">回清單</button><div class="who">${pill(x)}<span>${esc(x.id)}</span>${g?.suspect?'<span class="pill">疑似錯誤</span>':""}${x.test?"<span>測試案例，非真實資料</span>":x.of?`<span>原本的 ${show(items.find(i=>i.id===x.of).body.current??"缺值")} 留著備查</span>`:x.manual?"<span>手動輸入</span>":""}</div>
   <section class="card verdict${g?.critical&&!d?" hot":""}"><h2>${esc(title)}</h2><p id="why">${esc(why)}</p>${g?.critical&&!g.suspect&&g.delta==="紅"?'<p class="also">變化也過大，請同時確認檢體是不是這位病人的。</p>':""}<div class="btns" id="act">${d?`<span class="state" id="state">${d===HOLD?"已留住，等複檢結果":"已處理："+d}</span>${d===REDONE?"":'<button type="button" class="btn" id="undo">復原</button>'}${d===HOLD?'<button type="button" class="btn main" id="redo">輸入複檢結果</button>':'<button type="button" class="btn main" id="next">下一筆</button>'}`:can.map(([k,t])=>`<button type="button" class="btn${k===best?" main":""}" data-act="${k}">${t}</button>`).join("")}</div><p id="actSay">${d===HOLD?"複檢結果會另存一筆，和上次可信的結果比；這一筆留著備查。":d===REDONE?"這一筆留著備查。請看「"+esc(x.id)+" 複檢」。":d?"記錄只留在這個分頁，關掉就清除。":block(x)||"由你決定，系統不會自動放行。"}</p></section>
   <section class="card"><div class="big">${typeof b.previous==="number"?`<span class="was"><small>上次</small>${show(b.previous)}</span>`:""}<span class="now${b.current===null?" word":""}"><small>這次</small>${b.current===null?"沒有數值":show(b.current)}</span><span>${esc(b.unit)}</span><span class="ago">${typeof b.previous!=="number"?"沒有上一次":typeof b.hours==="number"?"相隔 "+gap(b.hours):"相隔時間沒有填"}</span></div>${x.history.length&&!g?.error?trend(x):""}</section>
-  ${x.ai?`<section class="ai"><h3>AI 摘要</h3><p>${esc(x.ai.summary)}</p>${x.ai.note?`<p>${esc(x.ai.note)}</p><blockquote><b>${esc(x.ai.source)}</b> ${esc(x.ai.quote)}</blockquote>`:""}<small>數字已由程式和原始資料核對。SOP 是示範文件。</small></section>`:""}
-  <details${opened?" open":""}><summary>判斷依據</summary><dl class="facts"><dt>觸發規則</dt><dd>${rules(x)}</dd>${g&&!g.error&&g.critical?`<dt>和上次比</dt><dd>${LIGHT[g.delta]??"無法比較"}</dd>`:""}${x.note?`<dt>${x.test?"說明":"檢驗備註"}</dt><dd>${esc(x.note)}</dd>`:""}</dl><pre tabindex="0">POST /api/check\n${esc(JSON.stringify(b))}\n\n${g?"HTTP "+g.status+"\n"+esc(JSON.stringify(g.raw,null,2)):"沒有回應"}</pre><p class="src">資料：MIMIC-IV Demo 2.2，已去識別化，ODbL 1.0。清單刻意多放異常，比例不代表平常。<a href="about.html">規則出處</a></p></details>`;
+  ${x.sop&&x.got&&!x.got.error?`<section class="ai"><h3>相關 SOP</h3><blockquote><b>${esc(x.sop[0])} ${esc(x.sop[1])}</b><br>${esc(x.sop[2])}</blockquote><small>AI 挑的段落，內容是原文。適不適用請醫檢師判斷。SOP 是示範文件。</small></section>`:""}
+  <details${opened?" open":""}><summary>判斷依據</summary><dl class="facts"><dt>觸發規則</dt><dd>${rules(x)}</dd>${g&&!g.error&&g.critical?`<dt>和上次比</dt><dd>${LIGHT[g.delta]??"無法比較"}</dd>`:""}${x.note?`<dt>${x.test?"說明":"檢驗備註"}</dt><dd>${esc(x.note)}</dd>`:""}</dl><pre tabindex="0">POST /api/check\n${esc(JSON.stringify(b))}\n\n${g?"HTTP "+g.status+"\n"+esc(JSON.stringify(g.raw,null,2)):"沒有回應"}</pre><p class="src">資料：MIMIC-IV Demo 2.2，已去識別化，ODbL 1.0。清單刻意多放異常，比例不代表平常。<a href="how.html#sources">規則出處</a></p></details>`;
   $("back").onclick=()=>history.back()}
 
 const narrow=()=>matchMedia("(max-width:1000px)").matches;
@@ -136,16 +136,16 @@ document.addEventListener("keydown",e=>{if($("dlg").open||e.ctrlKey||e.metaKey||
   if((e.key==="ArrowDown"||e.key==="ArrowUp")&&(e.target===document.body||e.target.closest(".row"))){e.preventDefault();const x=list[i+(e.key==="ArrowDown"?1:-1)];if(x){pick(x);row(x).focus()}}
   else if(inside&&"123".includes(e.key))decide(["放行","留住複檢","已通知"][e.key-1]);
   else if(inside&&e.key.toLowerCase()==="z")undo(done[picked?.id]?picked.id:order.at(-1))});
-let redo=null;
+let redo=null,ticket=0,sending=false; // ticket：視窗關掉或換一筆後，舊的回應要丟掉
 function ask(x){redo=x??null;$("form").reset();$("formSay").textContent="";$("dlgT").textContent=x?"輸入 "+x.id+" 的複檢結果":"手動輸入一筆鉀離子";
   if(x){const f=$("form").elements;f.previous.value=x.body.previous??"";f.hours.value=x.body.hours??""}$("dlg").showModal()}
-$("add").onclick=()=>ask();$("cancel").onclick=()=>$("dlg").close();
-$("form").onsubmit=async e=>{e.preventDefault();if(busy)return;const f=new FormData(e.target),num=k=>{const s=f.get(k).trim(),n=Number(s);return s===""?null:Number.isFinite(n)?n:s};
-  const body={unit:f.get("unit"),previous:num("previous"),current:num("current"),hours:num("hours")};busy=true;$("formSay").textContent="檢查中…";const got=await check(body);busy=false;
-  if(!$("dlg").open)return;
+$("add").onclick=()=>ask();$("cancel").onclick=()=>$("dlg").close();$("dlg").addEventListener("close",()=>{ticket++;sending=false});
+$("form").onsubmit=async e=>{e.preventDefault();if(sending)return;const f=new FormData(e.target),num=k=>{const s=f.get(k).trim(),n=Number(s);return s===""?null:Number.isFinite(n)?n:s};
+  const body={unit:f.get("unit"),previous:num("previous"),current:num("current"),hours:num("hours")};const mine=++ticket,from=redo;sending=true;$("formSay").textContent="檢查中…";const got=await check(body);
+  if(mine!==ticket)return;sending=false;
   if(!got){$("formSay").textContent="連不到檢查服務，沒有加入清單。";return}
   if(got.error){$("formSay").textContent="資料有問題："+got.error;return}
-  const x=addManual(body,redo?.id);x.got=got;if(redo){done[redo.id]=REDONE;order=order.filter(i=>i!==redo.id)}save();$("dlg").close();pick(x,true);if(!narrow())row(x).focus();tell(x.id+" 已加入清單",false)};
+  const x=addManual(body,from?.id);x.got=got;if(from){done[from.id]=REDONE;order=order.filter(i=>i!==from.id)}save();$("dlg").close();pick(x,true);if(!narrow())row(x).focus();tell(x.id+" 已加入清單",false)};
 let wide=innerWidth;addEventListener("resize",()=>{if(innerWidth!==wide){wide=innerWidth;if(!narrow())document.body.classList.remove("open");detail()}});
 render();checkAll();
 </script></body></html>

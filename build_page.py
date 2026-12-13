@@ -15,9 +15,7 @@ import pandas as pd
 import rules
 import swap
 from delta import POTASSIUM, load, pairs
-from sop import cited
 from sop import load as load_sop
-from summary import facts, problems
 
 # ---------- 數字 ----------
 good, missing = load()
@@ -100,7 +98,7 @@ def case(patient, time, value, comment):
 
 
 def queue(seed=1):
-    """固定規則：全部危急值、1 筆原始資料就缺值的，其餘每類用固定種子抽。一位病人只出現一次，紅燈與黃燈各至少 1 筆有溶血備註。"""
+    """固定規則：可以和上次比較的危急值（每位病人一筆）、1 筆原始資料就缺值的，其餘每類用固定種子抽。一位病人只出現一次，紅燈與黃燈各至少 1 筆有溶血備註。"""
     rng, used, picked = random.Random(seed), set(), []
 
     def take(rows, count):
@@ -133,11 +131,10 @@ def queue(seed=1):
 
 cases = queue()
 sop = load_sop()
-for s in json.loads(Path("data/summaries.json").read_text(encoding="utf-8")):  # 上架前再核對一次
-    assert not problems(s["summary"], facts(s["body"])) and ("note" not in s or not cited(s["note"], s["source"], s["quote"], sop)), s
+for p in json.loads(Path("data/picks.json").read_text(encoding="utf-8")):
     for c in cases:
-        if c["body"] == s["body"]:
-            c["ai"] = {k: s[k] for k in ("summary", "note", "source", "quote") if k in s}
+        if c["body"] == p["body"]:
+            c["sop"] = [p["source"], *sop[p["source"]].split("\n")]
 real = sum(not c.get("test") for c in cases)
 LO, HI = 2, 9  # 橫條與趨勢圖共用的刻度
 assert all(LO <= v <= HI for c in cases for _, v in c["history"])

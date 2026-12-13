@@ -6,7 +6,7 @@ import pytest
 from pipeline import SIZE, BadFormat, Broken, lis, run
 
 # 每 10 筆共用同一個修改時間，讓同一秒的資料跨過批次邊界
-SOURCE = [(i, f"2100-01-01 {i // 10:06}", f"p{i % 7}", "2100-01-01 00:00:00", 4.0, "mEq/L") for i in range(1, SIZE * 3 + 8)]
+SOURCE = [(i, f"2100-01-01 00:{i // 600:02}:{i // 10 % 60:02}", f"p{i % 7}", "2100-01-01 00:00:00", 4.0, "mEq/L") for i in range(1, SIZE * 3 + 8)]
 
 
 def new():
@@ -36,7 +36,7 @@ def test_running_again_adds_nothing():
 def test_correction_becomes_current_and_the_old_value_stays():
     db = new()
     run(db, SOURCE)
-    fixed = (3, "2100-02-01 000000", *SOURCE[2][2:4], 7.5, "mEq/L")
+    fixed = (3, "2100-02-01 00:00:00", *SOURCE[2][2:4], 7.5, "mEq/L")
     run(db, [r for r in SOURCE if r[0] != 3] + [fixed])  # LIS 只剩新的版本
     assert [r for r in stored(db) if r[0] == 3] == [SOURCE[2], fixed]
     assert [r for r in stored(db, "latest") if r[0] == 3] == [fixed]
@@ -67,7 +67,7 @@ def test_only_codes_leave_the_lis_side_and_the_database_has_no_key(tmp_path):
     assert [r[4] for r in stored(db)] == [4.0, None]
 
 
-@pytest.mark.parametrize("at, value", [(4, "4.1"), (4, "空的"), (4, True), (5, "mg/dL"), (5, ""), (3, "2100/01/01"), (3, None), (2, ""), (1, None)])
+@pytest.mark.parametrize("at, value", [(4, "4.1"), (4, "空的"), (4, True), (5, "mg/dL"), (5, ""), (3, "2100/01/01"), (3, None), (1, "2100/01/01 08:00:00"), (1, "2100-1-1 8:00:00"), (1, "bad"), (4, float("nan")), (4, float("inf")), (2, ""), (1, None)])
 def test_a_changed_format_stops_everything_before_writing(at, value):
     db, bad = new(), list(SOURCE[-1])
     bad[at] = value
@@ -80,3 +80,18 @@ def test_one_missing_value_is_normal_and_is_kept():
     db, row = new(), (*SOURCE[0][:4], None, "mEq/L")
     run(db, [row])
     assert stored(db) == [row]
+
+
+def test_a_correction_in_the_same_minute_is_kept():
+    db, old = new(), SOURCE[-1]
+    run(db, SOURCE)
+    run(db, [old, (*old[:4], 8.8, old[5])])
+    assert [r[4] for r in stored(db) if r[0] == old[0]] == [4.0, 8.8]
+    assert [r[4] for r in stored(db, "latest") if r[0] == old[0]] == [8.8]
+
+
+def test_the_database_itself_refuses_the_same_row_twice():
+    db = new()
+    run(db, SOURCE[:1])
+    with pytest.raises(sqlite3.IntegrityError):
+        db.execute("INSERT INTO result SELECT * FROM result")

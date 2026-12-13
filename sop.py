@@ -1,7 +1,9 @@
-"""SOP 問答：先找段落，LLM 只照段落回答並附原文，程式核對原文真的在裡面。"""
+"""SOP：pick 讓 AI 替一筆結果挑段落，畫面顯示全文；answer 回答問題並附原文，程式核對原文真的在裡面。"""
 import re
 from collections import Counter
 from pathlib import Path
+
+import rules
 
 NUMBER = r"\d+(?:\.\d+)?"
 NONE = "SOP 裡查不到，請問負責的醫檢師。"
@@ -27,10 +29,21 @@ def search(question, sop, top=3):
 
 def cited(text, source, quote, sop):
     """這句話的出處哪裡不對；空清單就是有憑有據。"""
-    if source not in sop:
+    if not isinstance(source, str) or source not in sop:
         return [f"沒有 {source or '出處'} 這一段"]
     bad = [] if isinstance(quote, str) and len(quote) >= 6 and quote in sop[source] else ["引用的原文不在那一段裡"]
     return bad + [f"那一段沒有 {n}" for n in re.findall(NUMBER, text.replace(source, "")) if n not in re.findall(NUMBER, sop[source])]
+
+
+def pick(data, sop, ask):
+    """AI 只挑看哪一段，回傳編號；挑不到就是 None。數值和處置由規則決定，AI 寫的字不會出現在畫面上。"""
+    got = rules.check(data)
+    if not got["critical"] and got["delta"] != "紅":  # 變化偏大沒有專門的 SOP，硬挑會誤導
+        return None
+    reply = ask('這一筆檢驗結果，醫檢師現在最該看哪一段 SOP？只回 JSON：{"source": "SOP-編號"}；都不相關就回 {"source": ""}。\n\n'
+                f"鉀離子 {data['current']} mEq/L。{got['reason']}。處置：{got['action']}\n\n" + "\n\n".join(f"{c} {t}" for c, t in sop.items()))
+    source = reply.get("source") if isinstance(reply, dict) else None
+    return source if isinstance(source, str) and source in sop else None
 
 
 def answer(question, sop, ask):
@@ -42,6 +55,8 @@ def answer(question, sop, ask):
               + "\n\n".join(f"{c} {sop[c]}" for c in found) + f"\n\n問題：{question}")
     for _ in range(2):  # 核對不過就重寫一次
         got = ask(prompt)
+        if not isinstance(got, dict):
+            continue
         if got.get("found") is False:
             break
         text = str(got.get("answer") or "")

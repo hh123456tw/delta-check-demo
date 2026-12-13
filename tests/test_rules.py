@@ -57,3 +57,11 @@ def test_a_suspect_previous_result_is_not_used_for_comparison():
     got = check({"unit": "mEq/L", "previous": 25, "current": 4.4, "hours": 3})
     assert (got["delta"], got["critical"], got["suspect"]) == (None, False, False)
     assert "25" not in got["reason"] and "確認" in got["reason"]
+
+
+@pytest.mark.parametrize("bad", [{"hours": None}, {"hours": -1}, {"previous": 0}, {"previous": "4.2"}])
+def test_a_broken_previous_result_never_hides_a_critical_one(bad):
+    got = check(OK | {"current": 25} | bad)
+    assert got["critical"] and got["suspect"] and got["delta"] is None and "上一次的資料有問題" in got["reason"]
+    with pytest.raises(BadInput):
+        check(OK | bad)

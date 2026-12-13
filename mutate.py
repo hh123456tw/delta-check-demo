@@ -12,7 +12,7 @@ BREAKS = {
     "不檢查單位": ("rules.py", 'if data.get("unit") not in UNITS:', "if False:"),
     "拿掉危急值檢查": ("rules.py", "return value < LOW or value > HIGH", "return False"),
     "不懷疑超過 20 的檢體": ("rules.py", "now > ODD", "False"),
-    "續抓時不去重": ("pipeline.py", "PRIMARY KEY (id, changed)", "CHECK (1)"),
+    "續抓時不去重": ("pipeline.py", "if r not in have", "if True"),
     "不核對 LLM 的出處": ("sop.py", "quote in sop[source]", "True"),
     "病歷號直接存": ("pipeline.py", 'code(r["subject_id"], key)', 'r["subject_id"]'),
 }
@@ -21,7 +21,7 @@ BREAKS = {
 def run_tests(change=None):
     """回傳（通過幾個, 失敗幾個）。"""
     with tempfile.TemporaryDirectory() as tmp:
-        for name in ("delta.py", "rules.py", "pipeline.py", "deidentify.py", "hb_risk.py", "sop.py", "summary.py", "monitor.py", "daily.py"):
+        for name in ("delta.py", "rules.py", "pipeline.py", "deidentify.py", "hb_risk.py", "sop.py", "monitor.py", "daily.py"):
             shutil.copy(name, tmp)
         shutil.copytree("tests", Path(tmp, "tests"), ignore=shutil.ignore_patterns("__pycache__"))
         Path(tmp, "data").mkdir()

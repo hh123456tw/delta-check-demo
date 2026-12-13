@@ -44,8 +44,15 @@ def check(data):
     if data.get("previous") is None:
         delta, why = None, "沒有上一次，不比較"
     else:
-        prev, hours = number(data, "previous", 1_000_000), number(data, "hours", 1_000_000)
-        if prev > ODD:
+        try:
+            prev, hours = number(data, "previous", 1_000_000), number(data, "hours", 1_000_000)
+        except BadInput as e:
+            if not critical(now):
+                raise
+            prev, wrong = None, e  # 上一次的資料壞掉，不能連這次的危急值也藏起來
+        if prev is None:
+            delta, why = None, f"上一次的資料有問題（{wrong}），不比較"
+        elif prev > ODD:
             delta, why = None, f"上一次超過 {ODD}，那次的檢體要先確認，不比較"
         elif hours > HOURS:
             delta, why = None, f"上一次超過 {HOURS} 小時，不比較"
