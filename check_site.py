@@ -273,6 +273,14 @@ with sync_playwright() as p:
     assert s.locator(".row").count() == 25 and second in s.inner_text(".who")
     s.close()
 
+    # 連點兩下只能處理一筆，不能連下一筆也記成已通知（第二輪審查找到的）
+    s = b.new_page()
+    s.goto(g.url)
+    ready(s)
+    s.dblclick('[data-act="已通知"]')
+    assert len(s.evaluate("order")) == 1
+    s.close()
+
     # 說明頁
     g.click("a[href='how.html']")
     g.wait_for_selector("#p6")

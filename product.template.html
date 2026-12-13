@@ -129,7 +129,7 @@ let fade;function tell(text,can){clearTimeout(fade);$("lastSay").textContent=tex
 function next(){const x=sorted()[0];if(done[x.id]){tell("清單都處理完了",!!order.length);return}pick(x);settle()}
 
 $("rows").onclick=e=>{const r=e.target.closest(".row");if(r)pick(items.find(x=>x.id===r.dataset.id),true)};
-$("info").addEventListener("click",e=>{const b=e.target.closest("button");if(b?.dataset.act)decide(b.dataset.act);else if(b?.id==="undo")undo(picked.id);else if(b?.id==="next")next();else if(b?.id==="redo")ask(picked)});
+$("info").addEventListener("click",e=>{const b=e.target.closest("button");if(b?.dataset.act){if(e.detail<2)decide(b.dataset.act)}else if(b?.id==="undo")undo(picked.id);else if(b?.id==="next")next();else if(b?.id==="redo")ask(picked)});
 $("undoLast").onclick=()=>undo(order.at(-1));$("retry").onclick=checkAll;
 document.addEventListener("keydown",e=>{if($("dlg").open||e.ctrlKey||e.metaKey||e.altKey||e.repeat&&!e.key.startsWith("Arrow")||/^(INPUT|SELECT|TEXTAREA|PRE)$/.test(e.target.tagName))return;
   const inside=e.target.closest(".work"),list=sorted(),i=list.indexOf(picked);

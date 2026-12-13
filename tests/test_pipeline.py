@@ -67,7 +67,8 @@ def test_only_codes_leave_the_lis_side_and_the_database_has_no_key(tmp_path):
     assert [r[4] for r in stored(db)] == [4.0, None]
 
 
-@pytest.mark.parametrize("at, value", [(4, "4.1"), (4, "空的"), (4, True), (5, "mg/dL"), (5, ""), (3, "2100/01/01"), (3, None), (1, "2100/01/01 08:00:00"), (1, "2100-1-1 8:00:00"), (1, "bad"), (4, float("nan")), (4, float("inf")), (2, ""), (1, None)])
+@pytest.mark.parametrize("at, value", [(4, "4.1"), (4, "空的"), (4, True), (5, "mg/dL"), (5, ""), (3, "2100/01/01"), (3, None), (1, "2100/01/01 08:00:00"), (1, "2100-1-1 8:00:00"), (1, "bad"), (4, float("nan")), (4, float("inf")), (2, ""), (1, None),
+                                       (2, 7), (2, ["p1"]), (0, "1"), (0, 0), (0, 2**70), (4, 10**30)])
 def test_a_changed_format_stops_everything_before_writing(at, value):
     db, bad = new(), list(SOURCE[-1])
     bad[at] = value
@@ -82,16 +83,17 @@ def test_one_missing_value_is_normal_and_is_kept():
     assert stored(db) == [row]
 
 
-def test_a_correction_in_the_same_minute_is_kept():
+def test_a_correction_in_the_same_minute_is_kept_and_can_be_changed_back():
     db, old = new(), SOURCE[-1]
-    run(db, SOURCE)
-    run(db, [old, (*old[:4], 8.8, old[5])])
-    assert [r[4] for r in stored(db) if r[0] == old[0]] == [4.0, 8.8]
-    assert [r[4] for r in stored(db, "latest") if r[0] == old[0]] == [8.8]
+    for value in (4.0, 8.8, 8.8, 4.0, 4.0):  # LIS 每次只給目前的版本
+        run(db, [(*old[:4], value, old[5])])
+    assert [v for v, in db.execute("SELECT value FROM result ORDER BY rowid")] == [4.0, 8.8, 4.0]
+    assert stored(db, "latest") == [old]
 
 
-def test_the_database_itself_refuses_the_same_row_twice():
-    db = new()
-    run(db, SOURCE[:1])
-    with pytest.raises(sqlite3.IntegrityError):
-        db.execute("INSERT INTO result SELECT * FROM result")
+def test_an_old_version_never_replaces_a_newer_one():
+    db, old = new(), SOURCE[0]
+    newer = (old[0], SOURCE[-1][1], *old[2:4], 7.0, old[5])
+    run(db, [newer])
+    run(db, [old])
+    assert stored(db) == [newer]

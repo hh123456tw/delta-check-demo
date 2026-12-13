@@ -24,35 +24,36 @@ footer{padding:8px 0 48px;color:var(--soft);font-size:14px}
 .days th,.days td{padding:8px 5px;font-size:14px}table:not(.days) thead{position:absolute;clip-path:inset(50%)}table:not(.days) tr{display:block;padding:10px 0;border-bottom:1px solid var(--line)}table:not(.days) td{display:block;border:0;padding:2px 0}table:not(.days) td:first-child{font-weight:700}table:not(.days) td+td:before{content:attr(data-h)"：";color:var(--soft)}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}</style></head><body>
 <header><div class="w"><h1>檢驗結果審核工作台</h1><p>醫檢師發報告前，用它檢查鉀離子的結果合不合理。</p>
-<a class="go" href="index.html">打開審核工作台</a></div></header>
+<a class="go" href="index.html">打開審核工作台</a><a class="more" href="https://github.com/hh123456tw/lab-result-review">在 GitHub 看程式碼</a></div></header>
 <main class="w"><section id="about"><h2>這個專案在做什麼</h2><div class="about"><div><p>鉀太高或太低可能危及生命。但數字突然變很多，也可能是抽血、檢體或標籤出了問題，不一定是病人真的變化。</p>
 <p>這個工作台會拿病人上一次的結果來比，把需要注意的排在前面，並說明原因。要放行還是複檢，由醫檢師決定。</p>
 <p>資料來自公開的去識別化住院資料 MIMIC-IV Demo，共 100 位病人。</p></div><a href="index.html"><img src="product-first.png" width="1280" height="800" alt="審核工作台畫面：左邊是待審清單，右邊是這一筆的結果、趨勢和建議"></a></div></section>
 <section id="use"><h2>醫檢師怎麼用</h2><div class="dia" tabindex="0" role="region" aria-label="醫檢師的操作流程：從待審清單點開一筆，判斷後放行、通知臨床或留住複檢；複檢結果回來後再審一次"><svg viewBox="0 0 1000 350" role="img" aria-label="醫檢師的操作流程：從待審清單點開一筆，判斷後放行、通知臨床或留住複檢；複檢結果回來後再審一次"><defs><marker id="m350" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#52606b"/></marker></defs><polyline class="now" points="144,160 182,160" marker-end="url(#m350)"/><polyline class="now" points="324,160 362,160" marker-end="url(#m350)"/><polyline class="now" points="504,160 544,160 544,42 582,42" marker-end="url(#m350)"/><polyline class="now" points="504,160 582,160" marker-end="url(#m350)"/><polyline class="now" points="504,160 544,160 544,278 582,278" marker-end="url(#m350)"/><polyline class="now" points="724,42 768,42 768,101 812,101" marker-end="url(#m350)"/><polyline class="now" points="724,160 768,160 768,101 812,101" marker-end="url(#m350)"/><polyline class="now" points="724,278 812,278" marker-end="url(#m350)"/><polyline class="now" points="884,314 884,338 254,338 254,198" marker-end="url(#m350)"/><g class=""><rect x="4" y="124" width="140" height="72" rx="9"/><text class="t" x="74" y="155" text-anchor="middle">待審清單</text><text x="74" y="177" text-anchor="middle">急的排最上面</text></g><g class=""><rect x="184" y="124" width="140" height="72" rx="9"/><text class="t" x="254" y="155" text-anchor="middle">打開一筆</text><text x="254" y="177" text-anchor="middle">和上次比、看趨勢</text></g><g class="key"><rect x="364" y="124" width="140" height="72" rx="9"/><text class="t" x="434" y="155" text-anchor="middle">醫檢師判斷</text><text x="434" y="177" text-anchor="middle">系統只給建議</text></g><g class=""><rect x="584" y="6" width="140" height="72" rx="9"/><text class="t" x="654" y="37" text-anchor="middle">放行</text><text x="654" y="59" text-anchor="middle">危急值不能直接放</text></g><g class=""><rect x="584" y="124" width="140" height="72" rx="9"/><text class="t" x="654" y="155" text-anchor="middle">已通知臨床</text><text x="654" y="177" text-anchor="middle">危急值</text></g><g class=""><rect x="584" y="242" width="140" height="72" rx="9"/><text class="t" x="654" y="273" text-anchor="middle">留住複檢</text><text x="654" y="295" text-anchor="middle">懷疑檢體有問題</text></g><g class=""><rect x="814" y="65" width="140" height="72" rx="9"/><text class="t" x="884" y="96" text-anchor="middle">已處理</text><text x="884" y="118" text-anchor="middle">按錯可以復原</text></g><g class=""><rect x="814" y="242" width="140" height="72" rx="9"/><text class="t" x="884" y="273" text-anchor="middle">輸入複檢結果</text><text x="884" y="295" text-anchor="middle">原本那筆留著</text></g></svg></div></section>
 <section id="parts"><h2>系統架構</h2><p class="key lines"><span class="a">已經會動</span><span class="b">還沒接</span></p><div class="dia" tabindex="0" role="region" aria-label="系統架構：LIS 的資料經過接收、每天檢查後存進資料庫，再由判斷規則與 AI 找到的 SOP 送到審核畫面"><svg viewBox="0 0 1000 240" role="img" aria-label="系統架構：LIS 的資料經過接收、每天檢查後存進資料庫，再由判斷規則與 AI 找到的 SOP 送到審核畫面"><defs><marker id="m240" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#52606b"/></marker></defs><polyline class="later" points="144,44 172,44" marker-end="url(#m240)"/><polyline class="now" points="314,44 342,44" marker-end="url(#m240)"/><polyline class="now" points="484,44 512,44" marker-end="url(#m240)"/><polyline class="later" points="654,44 682,44" marker-end="url(#m240)"/><polyline class="now" points="824,44 852,44" marker-end="url(#m240)"/><polyline class="now" points="414,80 414,148" marker-end="url(#m240)"/><polyline class="now" points="654,186 682,186" marker-end="url(#m240)"/><polyline class="now" points="754,80 754,148" marker-end="url(#m240)"/><polyline class="later" points="824,186 924,186 924,82" marker-end="url(#m240)"/><g class="out"><rect x="4" y="8" width="140" height="72" rx="9"/><text class="t" x="74" y="39" text-anchor="middle">醫院的 LIS</text><text x="74" y="61" text-anchor="middle">現在用模擬的</text></g><g class=""><rect x="174" y="8" width="140" height="72" rx="9"/><text class="t" x="244" y="39" text-anchor="middle">接收資料</text><text x="244" y="61" text-anchor="middle">拿掉姓名、去重複</text></g><g class=""><rect x="344" y="8" width="140" height="72" rx="9"/><text class="t" x="414" y="39" text-anchor="middle">每天檢查</text><text x="414" y="61" text-anchor="middle">看整批正不正常</text></g><g class=""><rect x="514" y="8" width="140" height="72" rx="9"/><text class="t" x="584" y="39" text-anchor="middle">檢驗資料庫</text><text x="584" y="61" text-anchor="middle">新舊版本都留</text></g><g class="key"><rect x="684" y="8" width="140" height="72" rx="9"/><text class="t" x="754" y="39" text-anchor="middle">判斷規則</text><text x="754" y="61" text-anchor="middle">和上一次比</text></g><g class=""><rect x="854" y="8" width="140" height="72" rx="9"/><text class="t" x="924" y="39" text-anchor="middle">審核畫面</text><text x="924" y="61" text-anchor="middle">醫檢師使用</text></g><g class="stop"><rect x="344" y="150" width="140" height="72" rx="9"/><text class="t" x="414" y="181" text-anchor="middle">整批擋下來</text><text x="414" y="203" text-anchor="middle">記下原因</text></g><g class=""><rect x="514" y="150" width="140" height="72" rx="9"/><text class="t" x="584" y="181" text-anchor="middle">SOP 文件</text><text x="584" y="203" text-anchor="middle">示範用</text></g><g class=""><rect x="684" y="150" width="140" height="72" rx="9"/><text class="t" x="754" y="181" text-anchor="middle">AI 找 SOP</text><text x="754" y="203" text-anchor="middle">只挑段落，不寫字</text></g></svg></div><table><thead><tr><th scope="col">部分</th><th scope="col">做什麼</th><th scope="col">用什麼</th><th scope="col">細節</th></tr></thead><tbody><tr><td data-h="部分">接收資料</td><td data-h="做什麼">分批抓 LIS 的結果，拿掉姓名和身分證，斷線可以接著抓</td><td data-h="用什麼">Python、SQLite</td><td data-h="細節"><a href="#p1">看細節</a></td></tr><tr><td data-h="部分">每天檢查</td><td data-h="做什麼">看整批的筆數、空值、危急值，不正常就不寫進資料庫</td><td data-h="用什麼">Python</td><td data-h="細節"><a href="#p6">看細節</a></td></tr><tr><td data-h="部分">判斷規則</td><td data-h="做什麼">和上一次比，分成危急、變化過大、正常等六種</td><td data-h="用什麼">Python API、SQL</td><td data-h="細節"><a href="#p2">看細節</a></td></tr><tr><td data-h="部分">審核畫面</td><td data-h="做什麼">急的排前面，醫檢師按放行或留住複檢</td><td data-h="用什麼">HTML、JavaScript</td><td data-h="細節"><a href="#p2">看細節</a></td></tr><tr><td data-h="部分">AI 找 SOP</td><td data-h="做什麼">挑出這一筆該看哪一段，畫面顯示原文</td><td data-h="用什麼">DeepSeek</td><td data-h="細節"><a href="#p5">看細節</a></td></tr><tr><td data-h="部分">風險預測</td><td data-h="做什麼">試做，預測血紅素會不會大幅下降，還沒放進畫面</td><td data-h="用什麼">scikit-learn</td><td data-h="細節"><a href="#p4">看細節</a></td></tr></tbody></table>
 <p class="note">網頁上的資料和 AI 挑的 SOP 是事先產生好的。LIS 的格式和連線方式要看院內怎麼提供，所以先用模擬的介面把前後做好。</p></section>
-<section id="flow"><h2>我的開發流程</h2><ol class="stages"><li><h3>先弄清楚問題</h3><p>誰會用、現在卡在哪裡、做錯會有什麼後果。</p><p class="here"><b>這個專案</b>手邊沒有醫檢師可以問，所以規則先查文獻，把要請醫檢師確認的地方列出來。</p></li><li><h3>決定規則和做法</h3><p>AI 可以列選項，要選哪個由我決定。</p><p class="here"><b>這個專案</b>姓名和身分證不進系統。報告更正後舊的要留。鉀 25 也要處理，不能當成打錯字。</p></li><li><h3>請 AI 寫程式和測試</h3><p>一次做一小塊，程式和測試一起寫。</p><p class="here"><b>這個專案</b>照上面的表分開做，目前有 111 個自動測試。</p></li><li><h3>用資料實測</h3><p>先跑正常的，再故意弄壞，看它會不會出錯。</p><p class="here"><b>這個專案</b>抓到一半斷線再接著抓，結果多存了 501 筆。</p></li><li><h3>照結果修改</h3><p>改完把這個錯誤寫成測試，以後再發生就會知道。</p><p class="here"><b>這個專案</b>用編號去掉重複的。之後在四個地方各斷線一次，都沒有多也沒有少。</p></li><li><h3>請多個 AI 交叉審查</h3><p>不同的模型各自想辦法弄壞它。問題要重跑得出來，才算數。</p><p class="here"><b>這個專案</b>Opus、Sonnet、GPT 找到 11 個原本測試沒抓到的問題，都修好並補了測試。最嚴重的是複檢結果會記到另一位病人名下。</p></li></ol></section>
+<section id="flow"><h2>我的開發流程</h2><ol class="stages"><li><h3>先弄清楚問題</h3><p>誰會用、現在卡在哪裡、做錯會有什麼後果。</p><p class="here"><b>這個專案</b>手邊沒有醫檢師可以問，所以規則先查文獻，把要請醫檢師確認的地方列出來。</p></li><li><h3>決定規則和做法</h3><p>AI 可以列選項，要選哪個由我決定。</p><p class="here"><b>這個專案</b>姓名和身分證不進系統。報告更正後舊的要留。鉀 25 也要處理，不能當成打錯字。</p></li><li><h3>請 AI 寫程式和測試</h3><p>一次做一小塊，程式和測試一起寫。</p><p class="here"><b>這個專案</b>照上面的表分開做，目前有 123 個自動測試。</p></li><li><h3>用資料實測</h3><p>先跑正常的，再故意弄壞，看它會不會出錯。</p><p class="here"><b>這個專案</b>抓到一半斷線再接著抓，結果多存了 501 筆。</p></li><li><h3>照結果修改</h3><p>改完把這個錯誤寫成測試，以後再發生就會知道。</p><p class="here"><b>這個專案</b>用編號去掉重複的。之後在四個地方各斷線一次，都沒有多也沒有少。</p></li><li><h3>請多個 AI 交叉審查</h3><p>不同的模型各自想辦法弄壞它。問題要重跑得出來，才算數。</p><p class="here"><b>這個專案</b>第一輪 Opus、Sonnet、GPT 找到 11 個問題，修完再審一輪又找到 6 個，都是原本的測試沒抓到的。每個都修好並補了測試。最嚴重的是複檢結果會記到另一位病人名下。</p></li></ol></section>
 <section id="decisions"><h2>做的時候改過的決定</h2><table><thead><tr><th scope="col">項目</th><th scope="col">測到什麼</th><th scope="col">最後怎麼做</th><th scope="col">細節</th></tr></thead><tbody><tr><td data-h="項目">報告更正</td><td data-h="測到什麼">模擬把 8.8 更正成 4.2，系統沒發現</td><td data-h="最後怎麼做">改用最後修改時間來抓，新舊兩份都留</td><td data-h="細節"><a href="#p1">看細節</a></td></tr><tr><td data-h="項目">病歷號保護</td><td data-h="測到什麼">只做雜湊的話，4.6 秒就猜得回來</td><td data-h="最後怎麼做">加一把金鑰，放在 LIS 那邊</td><td data-h="細節"><a href="#p1">看細節</a></td></tr><tr><td data-h="項目">查詢速度</td><td data-h="測到什麼">300 萬筆全部比要 2,831 毫秒</td><td data-h="最後怎麼做">只比今晚有驗的病人，再加索引，54 毫秒，結果一樣</td><td data-h="細節"><a href="#p3">看細節</a></td></tr><tr><td data-h="項目">要不要用模型</td><td data-h="測到什麼">換成沒看過的病人，分數從 0.81 掉到 0.74，只看血紅素還有 0.76</td><td data-h="最後怎麼做">先不用，等有更多院內資料再試</td><td data-h="細節"><a href="#p4">看細節</a></td></tr><tr><td data-h="項目">AI 寫摘要</td><td data-h="測到什麼">審查時放進一句「不屬於危急值，不需要立即通知」，檢查程式沒抓到</td><td data-h="最後怎麼做">不讓 AI 寫判斷，只讓它找 SOP，畫面顯示原文</td><td data-h="細節"><a href="#p5">看細節</a></td></tr><tr><td data-h="項目">整批資料壞掉</td><td data-h="測到什麼">小數點跑掉時，每一筆的格式都還是對的</td><td data-h="最後怎麼做">多檢查整批的數字，不正常就整批擋下來</td><td data-h="細節"><a href="#p6">看細節</a></td></tr></tbody></table></section>
-<section id="build"><h2>怎麼確認 AI 寫的程式沒問題</h2><dl class="build"><div><dt>自動測試</dt><dd>111 個，包括門檻剛好在邊界、資料壞掉、抓到一半斷線</dd></div><div><dt>故意把程式改壞</dt><dd>改了 8 個地方，測試每次都有抓到</dd></div><div><dt>用兩種方法算</dt><dd>2,420 組鉀的結果，SQL 和 pandas 各算一次，答案一樣</dd></div><div><dt>實際操作一遍</dt><dd>用瀏覽器跑過放行、複檢、斷線重試，手機版也試過</dd></div></dl></section>
+<section id="build"><h2>怎麼確認 AI 寫的程式沒問題</h2><dl class="build"><div><dt>自動測試</dt><dd>123 個，包括門檻剛好在邊界、資料壞掉、抓到一半斷線</dd></div><div><dt>故意把程式改壞</dt><dd>改了 8 個地方，測試每次都有抓到</dd></div><div><dt>用兩種方法算</dt><dd>2,420 組鉀的結果，SQL 和 pandas 各算一次，答案一樣</dd></div><div><dt>實際操作一遍</dt><dd>用瀏覽器跑過放行、複檢、斷線重試，手機版也試過</dd></div></dl></section>
 <section id="steps"><h2>各部分的細節和程式</h2>
 <details class="step" id="p1"><summary><h3><span>1</span>資料進來</h3><small>斷線後接著抓，不會重複，也不收姓名</small></summary>
 <div class="choose"><div class="mine"><h3>我的決定</h3><p>斷線就從上次抓到的地方接著抓，重複的去掉就好，不用整批重來。姓名和身分證不要進系統。報告更正後，舊的那份也要留。</p></div><div class="not"><h3>沒有這樣做</h3><p>直接用新結果蓋掉舊的。這樣以後查不到報告改過什麼。</p></div></div><div class="chart"><ol class="flow"><li class="">LIS<br>姓名、身分證不送出</li><li class="key">病歷號換成代碼</li><li class="">每批 500 筆</li><li class="">檢查格式<br>去掉重複</li><li class="">資料庫<br>新舊版本都留</li></ol></div>
-<div class="check"><h3>測試結果</h3><dl><div><dt>3,022</dt><dd>筆，抓到一半斷線再接著抓</dd></div><div><dt>0</dt><dd>筆重複，沒處理的話會多 501 筆</dd></div><div><dt>0</dt><dd>筆漏掉</dd></div></dl><p class="limit"><b>還不能保證的</b>這裡的 LIS 是模擬的。病歷號換成代碼後，有金鑰的人還是查得到是誰。示範資料的日期被移到未來，所以沒有檢查「修改時間比今天還晚」的資料。</p></div><div class="code"><details><summary><code>pipeline.py</code>分批、續抓、去重、留版本</summary><pre tabindex="0">&quot;&quot;&quot;批次：從模擬的 LIS 分批抓鉀離子結果。看最後修改時間續抓；更正後的新版本另存一列，舊的留著。&quot;&quot;&quot;
+<div class="check"><h3>測試結果</h3><dl><div><dt>3,022</dt><dd>筆，抓到一半斷線再接著抓</dd></div><div><dt>0</dt><dd>筆重複，沒處理的話會多 501 筆</dd></div><div><dt>0</dt><dd>筆漏掉</dd></div></dl><p class="limit"><b>還不能保證的</b>這裡的 LIS 是模擬的。病歷號換成代碼後，有金鑰的人還是查得到是誰。示範資料的日期被移到未來，所以沒有檢查「修改時間比今天還晚」的資料。每次會往回多看 30 天，更久以前才補來的資料要另外處理。</p></div><div class="code"><details><summary><code>pipeline.py</code>分批、續抓、去重、留版本</summary><pre tabindex="0">&quot;&quot;&quot;批次：從模擬的 LIS 分批抓鉀離子結果。看最後修改時間續抓；更正後的新版本另存一列，舊的留著。&quot;&quot;&quot;
 import csv
 import gzip
 import secrets
 import sqlite3
-from datetime import datetime
+from datetime import datetime, timedelta
 
 from deidentify import code
 from delta import POTASSIUM
 from rules import UNITS
 
 SIZE = 500
+BACK = 30  # 天
 TIME = &quot;%Y-%m-%d %H:%M:%S&quot;
 TABLES = &quot;&quot;&quot;
 CREATE TABLE IF NOT EXISTS result (id INTEGER, changed TEXT, patient TEXT, time TEXT, value REAL, unit TEXT);
-CREATE UNIQUE INDEX IF NOT EXISTS once ON result (id, changed, patient, time, IFNULL(value, &#x27;&#x27;), unit);
+CREATE INDEX IF NOT EXISTS by_id ON result (id, changed);
 CREATE TABLE IF NOT EXISTS checkpoint (changed TEXT);
 CREATE VIEW IF NOT EXISTS latest AS SELECT * FROM result r WHERE rowid = (SELECT rowid FROM result WHERE id = r.id ORDER BY changed DESC, rowid DESC LIMIT 1);
 &quot;&quot;&quot;
@@ -78,13 +79,15 @@ def check_format(row):
     if len(row) != 6:
         raise BadFormat(f&quot;應該有 6 欄，收到 {len(row)} 欄&quot;)
     number, changed, patient, time, value, unit = row
-    if not isinstance(number, int) or not patient:
-        raise BadFormat(&quot;缺少編號或病人代碼&quot;)
+    if not isinstance(number, int) or not 0 &lt; number &lt; 2**63:
+        raise BadFormat(&quot;編號不是正整數，或是太大&quot;)
+    if not isinstance(patient, str) or not patient:
+        raise BadFormat(f&quot;編號 {number}：病人代碼要是文字&quot;)
     if not is_time(changed):
         raise BadFormat(f&quot;編號 {number}：修改時間看不懂&quot;)
     if not is_time(time):
         raise BadFormat(f&quot;編號 {number}：採檢時間看不懂&quot;)
-    if value is not None and (isinstance(value, bool) or not isinstance(value, (int, float)) or not abs(value) &lt; float(&quot;inf&quot;)):  # NaN 也在這裡擋
+    if value is not None and (isinstance(value, bool) or not isinstance(value, (int, float)) or not abs(value) &lt;= 1_000_000):  # NaN 也在這裡擋
         raise BadFormat(f&quot;編號 {number}：數值不是數字&quot;)
     if unit not in UNITS:
         raise BadFormat(f&quot;編號 {number}：單位是 {unit or &#x27;空的&#x27;}，應該是 {&#x27; 或 &#x27;.join(UNITS)}&quot;)
@@ -97,19 +100,28 @@ def lis(key, path=&quot;data/labevents.csv.gz&quot;):
                 for r in csv.DictReader(f) if r[&quot;itemid&quot;] == POTASSIUM]
 
 
-def fresh(db, rows, last):
-    &quot;&quot;&quot;拿掉已經存過、內容完全一樣的。同一分鐘內的更正內容不同，會留下。&quot;&quot;&quot;
-    have = set(db.execute(&quot;SELECT * FROM result WHERE changed &gt;= ?&quot;, (last,)))
-    return [r for r in dict.fromkeys(rows) if r not in have]
+def fresh(db, rows, start):
+    &quot;&quot;&quot;拿掉已經存過的。LIS 每筆只給目前的版本：和存著的最新版相同，或比它舊，就不用再存。&quot;&quot;&quot;
+    have = {r[0]: r for r in db.execute(&quot;SELECT * FROM latest WHERE changed &gt;= ?&quot;, (start,))}
+    return [r for r in rows if r[0] not in have or (r[1] &gt;= have[r[0]][1] and r != have[r[0]])]
 
 
 def pending(db, source):
-    &quot;&quot;&quot;檢查格式，回傳 checkpoint 之後改過、還沒存過的。&quot;&quot;&quot;
+    &quot;&quot;&quot;檢查格式，回傳還沒存過的。從 checkpoint 往回多看 BACK 天，被擋住或晚到的才補得進來。&quot;&quot;&quot;
     for row in source:  # 全部看過才開始寫
         check_format(row)
     db.executescript(TABLES)
-    last = db.execute(&quot;SELECT MAX(changed) FROM checkpoint&quot;).fetchone()[0] or &quot;&quot;
-    return sorted(fresh(db, [r for r in source if r[1] &gt;= last], last), key=lambda r: (r[1], r[0]))  # 用 &gt;=：同一秒可能還有沒抓到的
+    last = db.execute(&quot;SELECT MAX(changed) FROM checkpoint&quot;).fetchone()[0]
+    start = (datetime.strptime(last, TIME) - timedelta(days=BACK)).strftime(TIME) if last else &quot;&quot;
+    return sorted(fresh(db, [r for r in source if r[1] &gt;= start], start), key=lambda r: (r[1], r[0]))
+
+
+def save(db, rows):
+    db.executemany(&quot;INSERT INTO result VALUES (?, ?, ?, ?, ?, ?)&quot;, rows)
+
+
+def mark(db, rows):
+    db.execute(&quot;INSERT INTO checkpoint VALUES (?)&quot;, (rows[-1][1],))
 
 
 def run(db, source, break_at=None):
@@ -117,11 +129,11 @@ def run(db, source, break_at=None):
     todo = pending(db, source)
     for n, i in enumerate(range(0, len(todo), SIZE), 1):
         batch = todo[i:i + SIZE]
-        db.executemany(&quot;INSERT INTO result VALUES (?, ?, ?, ?, ?, ?)&quot;, batch)
+        save(db, batch)
         db.commit()
         if n == break_at:
             raise Broken(f&quot;第 {n} 批寫完資料後斷線&quot;)
-        db.execute(&quot;INSERT INTO checkpoint VALUES (?)&quot;, (batch[-1][1],))
+        mark(db, batch)
         db.commit()
 
 
@@ -233,7 +245,8 @@ def test_only_codes_leave_the_lis_side_and_the_database_has_no_key(tmp_path):
     assert [r[4] for r in stored(db)] == [4.0, None]
 
 
-@pytest.mark.parametrize(&quot;at, value&quot;, [(4, &quot;4.1&quot;), (4, &quot;空的&quot;), (4, True), (5, &quot;mg/dL&quot;), (5, &quot;&quot;), (3, &quot;2100/01/01&quot;), (3, None), (1, &quot;2100/01/01 08:00:00&quot;), (1, &quot;2100-1-1 8:00:00&quot;), (1, &quot;bad&quot;), (4, float(&quot;nan&quot;)), (4, float(&quot;inf&quot;)), (2, &quot;&quot;), (1, None)])
+@pytest.mark.parametrize(&quot;at, value&quot;, [(4, &quot;4.1&quot;), (4, &quot;空的&quot;), (4, True), (5, &quot;mg/dL&quot;), (5, &quot;&quot;), (3, &quot;2100/01/01&quot;), (3, None), (1, &quot;2100/01/01 08:00:00&quot;), (1, &quot;2100-1-1 8:00:00&quot;), (1, &quot;bad&quot;), (4, float(&quot;nan&quot;)), (4, float(&quot;inf&quot;)), (2, &quot;&quot;), (1, None),
+                                       (2, 7), (2, [&quot;p1&quot;]), (0, &quot;1&quot;), (0, 0), (0, 2**70), (4, 10**30)])
 def test_a_changed_format_stops_everything_before_writing(at, value):
     db, bad = new(), list(SOURCE[-1])
     bad[at] = value
@@ -248,19 +261,20 @@ def test_one_missing_value_is_normal_and_is_kept():
     assert stored(db) == [row]
 
 
-def test_a_correction_in_the_same_minute_is_kept():
+def test_a_correction_in_the_same_minute_is_kept_and_can_be_changed_back():
     db, old = new(), SOURCE[-1]
-    run(db, SOURCE)
-    run(db, [old, (*old[:4], 8.8, old[5])])
-    assert [r[4] for r in stored(db) if r[0] == old[0]] == [4.0, 8.8]
-    assert [r[4] for r in stored(db, &quot;latest&quot;) if r[0] == old[0]] == [8.8]
+    for value in (4.0, 8.8, 8.8, 4.0, 4.0):  # LIS 每次只給目前的版本
+        run(db, [(*old[:4], value, old[5])])
+    assert [v for v, in db.execute(&quot;SELECT value FROM result ORDER BY rowid&quot;)] == [4.0, 8.8, 4.0]
+    assert stored(db, &quot;latest&quot;) == [old]
 
 
-def test_the_database_itself_refuses_the_same_row_twice():
-    db = new()
-    run(db, SOURCE[:1])
-    with pytest.raises(sqlite3.IntegrityError):
-        db.execute(&quot;INSERT INTO result SELECT * FROM result&quot;)</pre></details></div></details><details class="step" id="p2"><summary><h3><span>2</span>異常提示</h3><small>鉀 25 這種結果要怎麼處理，門檻怎麼選</small></summary>
+def test_an_old_version_never_replaces_a_newer_one():
+    db, old = new(), SOURCE[0]
+    newer = (old[0], SOURCE[-1][1], *old[2:4], 7.0, old[5])
+    run(db, [newer])
+    run(db, [old])
+    assert stored(db) == [newer]</pre></details></div></details><details class="step" id="p2"><summary><h3><span>2</span>異常提示</h3><small>鉀 25 這種結果要怎麼處理，門檻怎麼選</small></summary>
 <div class="choose"><div class="mine"><h3>我的決定</h3><p>鉀驗出 25 還是要處理，先確認抗凝血劑。複檢回來是 4.3，原本的 25 也不刪，標成疑似錯誤。</p></div><div class="not"><h3>沒有這樣做</h3><p>把門檻降到 5%。標籤貼錯可以抓到 79%，可是平常每 100 筆也會跳 60 次提醒，看久了就不會理它。</p></div></div><div class="chart"><ol class="flow"><li class="">鉀 25</li><li class="key">立即處理<br>先確認抗凝血劑</li><li class="">留住複檢<br>不能直接放行</li><li class="">複檢 4.3<br>另存一筆</li><li class="">和 4.2 比<br>不和 25 比</li></ol><div class="trade"><p class="key"><span class="u">平常每 100 筆提醒幾筆</span><span class="h">標籤貼錯時提醒幾筆（模擬）</span></p><div class="pair"><span>只用差值 ≥ 1.2</span><i><b class="u" style="width:3.8%"></b><small>4</small></i><i><b class="h" style="width:16.7%"></b><small>17</small></i><strong>4.4 倍</strong></div><div class="pair used"><span>變化 &gt; 17.55%<em>採用</em></span><i><b class="u" style="width:12.3%"></b><small>12</small></i><i><b class="h" style="width:36.9%"></b><small>37</small></i><strong>3.0 倍</strong></div><div class="pair"><span>變化 &gt; 13.33%</span><i><b class="u" style="width:19.5%"></b><small>20</small></i><i><b class="h" style="width:49.4%"></b><small>49</small></i><strong>2.5 倍</strong></div><div class="pair"><span>變化 &gt; 10%</span><i><b class="u" style="width:31.1%"></b><small>31</small></i><i><b class="h" style="width:60.6%"></b><small>61</small></i><strong>2.0 倍</strong></div><div class="pair"><span>變化 &gt; 5%</span><i><b class="u" style="width:60.1%"></b><small>60</small></i><i><b class="h" style="width:79.2%"></b><small>79</small></i><strong>1.3 倍</strong></div></div></div>
 <div class="check"><h3>測試結果</h3><dl><div><dt>3.0 倍</dt><dd>標籤貼錯時跳提醒的機會，和平常比</dd></div><div><dt>1／5</dt><dd>筆危急值和上次差不多，只看變化會漏掉</dd></div></dl><p class="limit"><b>還不能保證的</b>貼錯的標籤還是會漏掉大約 63%，條碼核對不能省。門檻和危急值是查文獻來的，「超過 20」是示範用的設定，上線前要請醫檢師決定。</p></div><div class="code"><details><summary><code>rules.py</code>規則，畫面與分析共用同一份</summary><pre tabindex="0">&quot;&quot;&quot;燈號與危急值的規則。練習程式和 API 共用這一份。&quot;&quot;&quot;
 
@@ -518,7 +532,7 @@ if __name__ == &quot;__main__&quot;:
     for color in &quot;紅黃綠&quot;:
         n = sum(light(r[&quot;prev&quot;], r[&quot;value&quot;]) == color for r in ready)
         print(f&quot;{color}燈 {n}，每 100 筆約 {n / len(ready) * 100:.1f}&quot;)</pre></details></div></details><details class="step" id="p4"><summary><h3><span>4</span>風險預測</h3><small>試過一個模型，目前不用</small></summary>
-<div class="choose"><div class="mine"><h3>我的決定</h3><p>預測 72 小時內血紅素會不會掉 2 以上。這件事夠危急，發生的次數也夠多。</p></div><div class="not"><h3>沒有這樣做</h3><p>預測鉀會不會變成危急值。資料裡只有 5 位病人發生過，太少了。</p></div></div><div class="chart"><h3>分辨得準不準（AUC）</h3><p class="note">找一筆後來有掉的、一筆沒掉的，看模型有沒有把有掉的那筆排在前面。0.5 是亂猜，1 是全對。</p><div class="bars"><div class="row dim"><span>複雜模型：考看過的病人</span><i><b style="width:81.2%"></b></i><strong>0.81</strong></div><div class="row "><span>複雜模型：考沒看過的病人</span><i><b style="width:74.3%"></b></i><strong>0.74</strong></div><div class="row "><span>簡單方法：只看血紅素</span><i><b style="width:75.9%"></b></i><strong>0.76</strong></div></div><p class="note">換成沒看過的病人，複雜模型沒有贏過只看血紅素，所以先不用。</p><h3>病人多一點會不會比較準</h3><p class="note">會。到 80 位病人時，兩個已經差不多，以後院內資料多一點可以再試。這張圖另外跑了 60 輪，數字和上面差一點點。</p><svg viewBox="0 0 560 230" role="img" aria-label="病人數越多，複雜模型分數越高，80 位時追平只看血紅素"><line x1="46" x2="384" y1="196.0" y2="196.0" class="grid"/><text x="38" y="200.0" text-anchor="end">0.70</text><line x1="46" x2="384" y1="144.6" y2="144.6" class="grid"/><text x="38" y="148.6" text-anchor="end">0.72</text><line x1="46" x2="384" y1="93.1" y2="93.1" class="grid"/><text x="38" y="97.1" text-anchor="end">0.74</text><line x1="46" x2="384" y1="41.7" y2="41.7" class="grid"/><text x="38" y="45.7" text-anchor="end">0.76</text><text x="46.0" y="218" text-anchor="middle">20 位</text><text x="158.7" y="218" text-anchor="middle">40 位</text><text x="271.3" y="218" text-anchor="middle">60 位</text><text x="384.0" y="218" text-anchor="middle">80 位</text><polyline class="base" points="46.0,53.5 158.7,53.5 271.3,53.5 384.0,53.5"/><circle class="base" cx="46.0" cy="53.5" r="4"><title>0.755</title></circle><circle class="base" cx="158.7" cy="53.5" r="4"><title>0.755</title></circle><circle class="base" cx="271.3" cy="53.5" r="4"><title>0.755</title></circle><circle class="base" cx="384.0" cy="53.5" r="4"><title>0.755</title></circle><text class="name" x="394.0" y="48.5">簡單方法 0.755</text><polyline class="main" points="46.0,170.5 158.7,126.8 271.3,97.0 384.0,59.7"/><circle class="main" cx="46.0" cy="170.5" r="4"><title>0.710</title></circle><circle class="main" cx="158.7" cy="126.8" r="4"><title>0.727</title></circle><circle class="main" cx="271.3" cy="97.0" r="4"><title>0.739</title></circle><circle class="main" cx="384.0" cy="59.7" r="4"><title>0.753</title></circle><text class="name" x="394.0" y="74.7">複雜模型 0.753</text></svg></div>
+<div class="choose"><div class="mine"><h3>我的決定</h3><p>預測 72 小時內血紅素會不會掉 2 以上。這件事夠危急，發生的次數也夠多。</p></div><div class="not"><h3>沒有這樣做</h3><p>預測鉀會不會變成危急值。能和上一次比較的只有 5 位病人發生過，太少了。</p></div></div><div class="chart"><h3>分辨得準不準（AUC）</h3><p class="note">找一筆後來有掉的、一筆沒掉的，看模型有沒有把有掉的那筆排在前面。0.5 是亂猜，1 是全對。</p><div class="bars"><div class="row dim"><span>複雜模型：考看過的病人</span><i><b style="width:81.2%"></b></i><strong>0.81</strong></div><div class="row "><span>複雜模型：考沒看過的病人</span><i><b style="width:74.3%"></b></i><strong>0.74</strong></div><div class="row "><span>簡單方法：只看血紅素</span><i><b style="width:75.9%"></b></i><strong>0.76</strong></div></div><p class="note">換成沒看過的病人，複雜模型沒有贏過只看血紅素，所以先不用。</p><h3>病人多一點會不會比較準</h3><p class="note">會。到 80 位病人時，兩個已經差不多，以後院內資料多一點可以再試。這張圖另外跑了 60 輪，數字和上面差一點點。</p><svg viewBox="0 0 560 230" role="img" aria-label="病人數越多，複雜模型分數越高，80 位時追平只看血紅素"><line x1="46" x2="384" y1="196.0" y2="196.0" class="grid"/><text x="38" y="200.0" text-anchor="end">0.70</text><line x1="46" x2="384" y1="144.6" y2="144.6" class="grid"/><text x="38" y="148.6" text-anchor="end">0.72</text><line x1="46" x2="384" y1="93.1" y2="93.1" class="grid"/><text x="38" y="97.1" text-anchor="end">0.74</text><line x1="46" x2="384" y1="41.7" y2="41.7" class="grid"/><text x="38" y="45.7" text-anchor="end">0.76</text><text x="46.0" y="218" text-anchor="middle">20 位</text><text x="158.7" y="218" text-anchor="middle">40 位</text><text x="271.3" y="218" text-anchor="middle">60 位</text><text x="384.0" y="218" text-anchor="middle">80 位</text><polyline class="base" points="46.0,53.5 158.7,53.5 271.3,53.5 384.0,53.5"/><circle class="base" cx="46.0" cy="53.5" r="4"><title>0.755</title></circle><circle class="base" cx="158.7" cy="53.5" r="4"><title>0.755</title></circle><circle class="base" cx="271.3" cy="53.5" r="4"><title>0.755</title></circle><circle class="base" cx="384.0" cy="53.5" r="4"><title>0.755</title></circle><text class="name" x="394.0" y="48.5">簡單方法 0.755</text><polyline class="main" points="46.0,170.5 158.7,126.8 271.3,97.0 384.0,59.7"/><circle class="main" cx="46.0" cy="170.5" r="4"><title>0.710</title></circle><circle class="main" cx="158.7" cy="126.8" r="4"><title>0.727</title></circle><circle class="main" cx="271.3" cy="97.0" r="4"><title>0.739</title></circle><circle class="main" cx="384.0" cy="59.7" r="4"><title>0.753</title></circle><text class="name" x="394.0" y="74.7">複雜模型 0.753</text></svg></div>
 <div class="check"><h3>測試結果</h3><dl><div><dt>234</dt><dd>次血紅素掉 2 以上，來自 69 位病人</dd></div><div><dt>60 輪</dt><dd>每輪換一批病人來考</dd></div></dl><p class="limit"><b>還不能保證的</b>資料只有 100 位住院病人，不能直接拿去用在健檢。血紅素掉了也不一定是出血。</p></div><div class="code"><details><summary><code>hb_risk.py</code>資料表、模型與兩種切法</summary><pre tabindex="0">&quot;&quot;&quot;風險預測：看目前的檢驗，預測 72 小時內血紅素會不會掉 2 g/dL 以上。資料：MIMIC-IV Demo，100 位住院病人。&quot;&quot;&quot;
 import numpy as np
 import pandas as pd
@@ -781,7 +795,18 @@ def test_no_sop_is_picked_when_none_fits(now):
 
 
 def test_a_critical_result_without_a_previous_one_still_gets_a_sop():
-    assert pick({&quot;unit&quot;: &quot;mEq/L&quot;, &quot;previous&quot;: None, &quot;current&quot;: 7.5}, SOP, lambda p: {&quot;source&quot;: &quot;SOP-02&quot;}) == &quot;SOP-02&quot;</pre></details></div></details><details class="step" id="p6"><summary><h3><span>6</span>每天監控</h3><small>整批資料怪怪的就先擋下來</small></summary>
+    assert pick({&quot;unit&quot;: &quot;mEq/L&quot;, &quot;previous&quot;: None, &quot;current&quot;: 7.5}, SOP, lambda p: {&quot;source&quot;: &quot;SOP-02&quot;}) == &quot;SOP-02&quot;
+
+
+@pytest.mark.parametrize(&quot;said&quot;, [&quot;&quot;, &quot;好的：SOP-02&quot;, None])
+def test_a_reply_that_is_not_json_means_nothing_was_found(said, monkeypatch):
+    import io
+    import json
+
+    import llm
+    monkeypatch.setenv(&quot;DEEPSEEK_API_KEY&quot;, &quot;test&quot;)
+    monkeypatch.setattr(llm.urllib.request, &quot;urlopen&quot;, lambda *a, **k: io.BytesIO(json.dumps({&quot;choices&quot;: [{&quot;message&quot;: {&quot;content&quot;: said}}]}).encode()))
+    assert pick(HIGH, SOP, llm.ask) is None and answer(ASK, SOP, llm.ask)[&quot;source&quot;] is None</pre></details></div></details><details class="step" id="p6"><summary><h3><span>6</span>每天監控</h3><small>整批資料怪怪的就先擋下來</small></summary>
 <div class="choose"><div class="mine"><h3>我的決定</h3><p>整批擋下來，通知資訊人員。數值本來就不對，叫醫檢師一筆一筆看也沒有用。</p></div><div class="not"><h3>沒有這樣做</h3><p>只檢查每一筆的格式。下面三種壞資料格式都對，會全部收進來。</p></div></div><div class="chart"><table class="days"><thead><tr><th></th><th scope="col">筆數</th><th scope="col">沒有數值</th><th scope="col">危急值</th><th scope="col">系統怎麼做</th></tr></thead><tbody><tr><th scope="row">平常</th><td class="">3,022</td><td class="">0.1%</td><td class="">0.5%</td><td class="ok">正常使用</td></tr><tr><th scope="row">小數點跑掉</th><td class="">3,022</td><td class="">0.1%</td><td class="bad">100%</td><td class="hold">整批擋住，記下原因</td></tr><tr><th scope="row">只送來一成</th><td class="bad">303</td><td class="">0%</td><td class="">1.0%</td><td class="hold">整批擋住，記下原因</td></tr><tr><th scope="row">數值全空</th><td class="">3,022</td><td class="bad">100%</td><td class="">算不出來</td><td class="hold">整批擋住，記下原因</td></tr></tbody></table></div>
 <div class="check"><h3>測試結果</h3><dl><div><dt>3／3</dt><dd>種壞資料，都擋下來</dd></div><div><dt>0／10</dt><dd>批正常資料被誤擋</dd></div><div><dt>0</dt><dd>筆漏掉，資料修好後重跑</dd></div></dl><p class="limit"><b>還不能保證的</b>多少算異常是示範用的設定，要看院內平常的資料再調。現在會擋住並記下原因，通知和排程還沒接。</p></div><div class="code"><details><summary><code>monitor.py</code>整體的三個數字</summary><pre tabindex="0">&quot;&quot;&quot;第二關：一批資料整體的樣子。每一筆格式都對，整體還是可能出事。&quot;&quot;&quot;
 from rules import critical
@@ -808,7 +833,7 @@ def alerts(rows, usual):
         out.append(f&quot;危急值占 {r[&#x27;危急比例&#x27;]:.0%}&quot;)
     return out</pre></details><details><summary><code>daily.py</code>擋住、記錄、人工放行</summary><pre tabindex="0">&quot;&quot;&quot;每天跑一次：抓新資料、檢查格式、看整體。異常就擋住整批，不寫入、不移動 checkpoint、不刪來源，記下原因等人處理。&quot;&quot;&quot;
 from monitor import alerts
-from pipeline import BadFormat, pending, run
+from pipeline import BadFormat, mark, pending, save
 
 LOG = &quot;CREATE TABLE IF NOT EXISTS daily_log (at TEXT DEFAULT CURRENT_TIMESTAMP, status TEXT, rows INTEGER, reasons TEXT)&quot;
 
@@ -822,13 +847,17 @@ def daily(db, source, usual, accept=False):
     except BadFormat as e:
         rows, reasons, accept = [], [str(e)], False  # 格式不對不能硬放行
     held = bool(reasons) and not accept
-    if not held:
-        run(db, source)
     status = &quot;暫停使用&quot; if held else &quot;人工放行&quot; if reasons else &quot;正常&quot;
-    db.execute(&quot;INSERT INTO daily_log (status, rows, reasons) VALUES (?, ?, ?)&quot;, (status, len(rows), &quot;；&quot;.join(reasons)))
-    db.commit()
+    with db:  # 資料、checkpoint、紀錄一起成功或一起取消；中途斷線就當這次沒跑過
+        if not held:
+            save(db, rows)
+            if rows:
+                mark(db, rows)
+        db.execute(&quot;INSERT INTO daily_log (status, rows, reasons) VALUES (?, ?, ?)&quot;, (status, len(rows), &quot;；&quot;.join(reasons)))
     return status, reasons</pre></details><details><summary><code>tests/test_daily.py</code>擋住後修好，一筆不漏</summary><pre tabindex="0">&quot;&quot;&quot;每天的批次：異常那批整個擋住，舊資料不動；修好重跑要一筆不漏。&quot;&quot;&quot;
 import sqlite3
+
+import pytest
 
 from daily import daily
 
@@ -875,6 +904,31 @@ def test_a_bad_change_time_is_held_and_later_days_still_come_in():
     db, bad = start(), day(2)
     bad[0] = (bad[0][0], &quot;2100/01/02 08:00:00&quot;, *bad[0][2:])
     assert daily(db, bad, 100)[0] == &quot;暫停使用&quot; and count(db) == 100
-    assert daily(db, day(2), 100)[0] == &quot;正常&quot; and daily(db, day(3), 100)[0] == &quot;正常&quot; and count(db) == 300</pre></details></div></details></section>
+    assert daily(db, day(2), 100)[0] == &quot;正常&quot; and daily(db, day(3), 100)[0] == &quot;正常&quot; and count(db) == 300
+
+
+def test_a_held_day_still_comes_in_after_later_days():
+    db = start()
+    assert daily(db, day(2, 0.41), 100)[0] == &quot;暫停使用&quot;
+    assert daily(db, day(3), 100)[0] == &quot;正常&quot;
+    assert daily(db, day(2), 100)[0] == &quot;正常&quot; and count(db) == 300
+
+
+def test_rows_that_arrive_late_are_not_lost():
+    db = start()
+    assert daily(db, day(1) + day(2, n=10), 100)[0] == &quot;暫停使用&quot;
+    assert daily(db, day(1) + day(2, n=10) + day(3), 100)[0] == &quot;正常&quot;
+    daily(db, day(1) + day(2) + day(3), 100)
+    assert count(db) == 300
+
+
+def test_a_break_in_the_middle_leaves_nothing_and_the_rerun_is_complete():
+    db = start()
+    db.execute(&quot;CREATE TRIGGER cut BEFORE INSERT ON result WHEN NEW.id = 2050 BEGIN SELECT RAISE(ABORT, &#x27;斷線&#x27;); END&quot;)
+    with pytest.raises(sqlite3.Error):
+        daily(db, day(2), 100)
+    assert count(db) == 100 and db.execute(&quot;SELECT COUNT(*) FROM daily_log&quot;).fetchone() == (1,)
+    db.execute(&quot;DROP TRIGGER cut&quot;)
+    assert daily(db, day(2), 100)[0] == &quot;正常&quot; and count(db) == 200</pre></details></div></details></section>
 </main>
 <footer id="sources"><div class="w"><p>門檻：<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7755783/">Hong et al., 2020, J Clin Lab Anal 34:e23550</a>，表 2（±1.2 mEq/L）、表 3（RCV 99%，17.55%）。危急值：<a href="https://www.childrensmn.org/Manuals/Lab/chemistry/potassium-(k).pdf">明尼蘇達兒童醫院檢驗手冊</a>。</p><p>標籤貼錯是模擬：把這次結果換成另一位病人的，每輪 100 筆，跑 300 輪。</p><p>檢驗資料：<a href="https://physionet.org/content/mimic-iv-demo/2.2/">MIMIC-IV Clinical Database Demo 2.2</a>（100 位住院病人，已去識別化，ODbL 1.0）。示範用途，未用於臨床。</p></div></footer><script>const open=()=>{const d=document.querySelector(location.hash||"#none");if(d?.matches("details")){d.open=true;d.scrollIntoView()}};addEventListener("hashchange",open);open();document.querySelectorAll('a[href^="#p"]').forEach(a=>a.addEventListener("click",()=>setTimeout(open)))</script></body></html>

@@ -59,3 +59,14 @@ def test_no_sop_is_picked_when_none_fits(now):
 
 def test_a_critical_result_without_a_previous_one_still_gets_a_sop():
     assert pick({"unit": "mEq/L", "previous": None, "current": 7.5}, SOP, lambda p: {"source": "SOP-02"}) == "SOP-02"
+
+
+@pytest.mark.parametrize("said", ["", "好的：SOP-02", None])
+def test_a_reply_that_is_not_json_means_nothing_was_found(said, monkeypatch):
+    import io
+    import json
+
+    import llm
+    monkeypatch.setenv("DEEPSEEK_API_KEY", "test")
+    monkeypatch.setattr(llm.urllib.request, "urlopen", lambda *a, **k: io.BytesIO(json.dumps({"choices": [{"message": {"content": said}}]}).encode()))
+    assert pick(HIGH, SOP, llm.ask) is None and answer(ASK, SOP, llm.ask)["source"] is None
