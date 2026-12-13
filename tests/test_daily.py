@@ -1,0 +1,32 @@
+"""每天的批次：異常那批整個擋住，舊資料不動；修好重跑要一筆不漏。"""
+import sqlite3
+
+from daily import daily
+
+day = lambda d, value=4.1, n=100: [(d * 1000 + i, f"2100-01-{d:02} 08:00:00", f"p{i}", f"2100-01-{d:02} 07:00:00", value, "mEq/L") for i in range(n)]
+count = lambda db: db.execute("SELECT COUNT(*) FROM result").fetchone()[0]
+
+
+def start():
+    db = sqlite3.connect(":memory:")
+    assert daily(db, day(1), 100) == ("正常", [])
+    return db
+
+
+def test_a_bad_day_is_held_then_the_fixed_data_comes_in_complete():
+    db = start()
+    status, reasons = daily(db, day(1) + day(2, 0.41), 100)
+    assert status == "暫停使用" and "危急值" in reasons[0] and count(db) == 100
+    assert daily(db, day(2), 100)[0] == "正常" and count(db) == 200
+    assert [s for s, in db.execute("SELECT status FROM daily_log")] == ["正常", "暫停使用", "正常"]
+
+
+def test_a_person_can_release_a_batch_that_was_right():
+    db = start()
+    assert daily(db, day(2, n=30), 100)[0] == "暫停使用"
+    assert daily(db, day(2, n=30), 100, accept=True)[0] == "人工放行" and count(db) == 130
+
+
+def test_a_broken_format_cannot_be_released():
+    db = start()
+    assert daily(db, day(2, "4.1"), 100, accept=True)[0] == "暫停使用" and count(db) == 100
