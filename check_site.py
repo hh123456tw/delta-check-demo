@@ -1,6 +1,7 @@
-"""開本機伺服器（含 API），實際操作兩頁並截圖。從專案根目錄執行。"""
+"""開本機伺服器（含 API），實際操作兩頁並截圖。從專案根目錄執行；後面加網址就改成檢查線上版。"""
 import json
 import re
+import sys
 import threading
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -19,7 +20,7 @@ class Local(handler, SimpleHTTPRequestHandler):
 ThreadingHTTPServer.request_queue_size = 128  # 預設 5，清單一次送 24 筆時 Windows 會拒絕連線
 server = ThreadingHTTPServer(("127.0.0.1", 0), lambda *a: Local(*a, directory="."))
 threading.Thread(target=server.serve_forever, daemon=True).start()
-BASE = f"http://127.0.0.1:{server.server_port}/"
+BASE = sys.argv[1] if len(sys.argv) > 1 else f"http://127.0.0.1:{server.server_port}/"
 cases = json.loads(re.search(r"^const DATA=(.*);$", Path("index.html").read_text(encoding="utf-8"), re.M)[1])["cases"]
 
 
@@ -48,7 +49,7 @@ with sync_playwright() as p:
         return g
 
     def ready(g):
-        g.wait_for_function("document.getElementById('net').textContent==='檢查服務正常'")
+        g.locator("#net", has_text=re.compile("^檢查服務正常$")).wait_for(state="attached")
 
     def fits(g, name):
         for w in (375, 768, 1024, 1280, 1920):
@@ -158,7 +159,7 @@ with sync_playwright() as p:
     assert r.input_value("[name=previous]") == "4.2"
     r.fill("[name=current]", "4.3")
     r.click("#form .main")
-    r.wait_for_function("!document.getElementById('dlg').open")
+    r.locator("#dlg").wait_for(state="hidden")
     for _ in range(2):  # 重新整理後也一樣
         now = r.evaluate(GROUPS)
         assert now["已處理"] == [odd] and f"{odd} 複檢" in now["變化正常"] and "等複檢" not in now
@@ -182,10 +183,10 @@ with sync_playwright() as p:
     g.click("#add")
     for args, words in ((("",), "這次結果沒有數值"), (("5.8", "4.3"), "相隔時數沒有數值"), (("<b>x",), "要是數字"), (("4.2", "", "", "mg/dL"), "單位要是")):
         fill(*args)
-        g.wait_for_function("w=>document.getElementById('formSay').textContent.includes(w)", arg=words)
+        g.locator("#formSay", has_text=words).wait_for()
     assert g.evaluate(GROUPS) == groups
     fill("6.9", "6.8", "12")
-    g.wait_for_function("!document.getElementById('dlg').open")
+    g.locator("#dlg").wait_for(state="hidden")
     assert "手動 1" in g.evaluate(GROUPS)["危急值"] and "立即通知" in g.inner_text(".verdict h2")
     g.click("#add")
     g.keyboard.press("Escape")

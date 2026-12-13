@@ -6,6 +6,8 @@
 
 ![審核工作台](product-first.png)
 
+線上展示：https://delta-check-demo.vercel.app
+
 這是展示專案，用公開的去識別化資料，不能用在臨床。
 
 ## 醫檢師怎麼用
@@ -45,7 +47,7 @@ python serve.py
 ```
 python -m pytest -q tests    # 自動測試
 python mutate.py             # 故意改壞 8 個地方，確認測試抓得到
-python check_site.py         # 用 Chrome 實際操作一遍，需要先安裝 Chrome
+python check_site.py         # 用 Chrome 實際操作一遍，需要先安裝 Chrome；後面加網址可以檢查線上版
 ```
 
 `gen_picks.py` 和 `eval_llm.py` 會呼叫 DeepSeek，需要環境變數 `DEEPSEEK_API_KEY`。其他部分不需要金鑰。
