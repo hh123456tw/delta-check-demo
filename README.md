@@ -56,8 +56,18 @@ python check_site.py         # 用 Chrome 實際操作一遍，需要先安裝 C
 
 程式由 AI 寫。規則和取捨由我決定，並用測試和實際資料確認結果。完成後請不同的模型找錯，共兩輪。重跑得出來的才修，修完都補了測試。
 
+## 已知限制
+
+- **溶血：** 檢體溶血會讓鉀假性偏高。程式沒有收溶血指數，所以看不出來，要由醫檢師看檢體。接上院內資料時，應該把溶血指數一起接進來。
+- **門檻：** 差 1.2 mEq/L 以上是紅燈，先暫停發報告。變化超過 17.55% 但差不到 1.2 是黃燈，發報告前多看一眼。加上黃燈，模擬貼錯標籤從抓到 17% 增加到 37%，平常的提醒也從 4% 增加到 12%。上線前要由醫檢師用院內資料核定。
+- **AI 找 SOP：** 只用 7 段自編的 SOP 測過，換成正式 SOP 要重新測。
+
 ## 資料來源
 
 `data/labevents.csv.gz` 和 `data/d_labitems.csv.gz` 來自 MIMIC-IV Clinical Database Demo 2.2，授權和引用方式見 [data/README.md](data/README.md)。`data/sop.md` 是編的，不是任何單位的正式文件。
 
 門檻出自 [Hong et al., 2020](https://pmc.ncbi.nlm.nih.gov/articles/PMC7755783/)，危急值出自[明尼蘇達兒童醫院檢驗手冊](https://www.childrensmn.org/Manuals/Lab/chemistry/potassium-(k).pdf)。「超過 20」「72 小時」和整批檢查的界線是示範用的設定。
+
+## 授權
+
+程式碼採用 [MIT License](LICENSE)。MIMIC 資料和從中挑出的案例依 ODbL 1.0，見 [data/README.md](data/README.md)。

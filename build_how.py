@@ -49,6 +49,7 @@ def days():
 ms = lambda v: f"{v:,.0f}"
 USED = next(o for o in G["options"] if o["used"])
 LOOSE = G["options"][-1]
+DIFF = G["options"][0]  # 只用差值
 
 
 def trade():
@@ -71,9 +72,10 @@ STEPS = [
      [("pipeline.py", "分批、續抓、去重、留版本"), ("deidentify.py", "換代碼"), ("tests/test_pipeline.py", "四個地方各斷線一次")]),
     ("異常提示", "鉀驗出 25 還是要處理，先確認抗凝血劑。複檢回來是 4.3，原本的 25 也不刪，標成疑似錯誤。",
      f"把門檻降到 5%。標籤貼錯可以抓到 {LOOSE['swapped']:.0f}%，可是平常每 100 筆也會跳 {LOOSE['usual']:.0f} 次提醒，看久了就不會理它。",
-     flow("鉀 25", "*立即處理|先確認抗凝血劑", "留住複檢|不能直接放行", "複檢 4.3|另存一筆", "和 4.2 比|不和 25 比") + trade(),
+     flow("鉀 25", "*立即處理|先確認抗凝血劑", "留住複檢|不能直接放行", "複檢 4.3|另存一筆", "和 4.2 比|不和 25 比") + trade()
+     + f'<h3>為什麼用兩個門檻</h3><p class="note">只看有沒有差到 1.2，平常每 100 筆提醒 {DIFF["usual"]:.0f} 筆，標籤貼錯抓到 {DIFF["swapped"]:.0f}%。加上變化超過 17.55%，抓到 {USED["swapped"]:.0f}%，平常的提醒也增加到 {USED["usual"]:.0f} 筆。所以差到 1.2 是紅燈，先暫停發報告。只超過 17.55% 是黃燈，發報告前多看一眼。</p>',
      [(f"{USED['swapped'] / USED['usual']:.1f} 倍", "標籤貼錯時跳提醒的機會，和平常比"), (f"{G['quiet']}／{G['danger']}", "筆危急值和上次差不多，只看變化會漏掉")],
-     f"貼錯的標籤還是會漏掉大約 {100 - USED['swapped']:.0f}%，條碼核對不能省。門檻和危急值是查文獻來的，「超過 20」是示範用的設定，上線前要請醫檢師決定。",
+     f"貼錯的標籤還是會漏掉大約 {100 - USED['swapped']:.0f}%，條碼核對不能省。檢體溶血也會讓鉀假性偏高，現在的資料沒有溶血指數，程式看不出來，要請醫檢師看檢體。門檻和危急值是查文獻來的，「超過 20」是示範用的設定，上線前要請醫檢師決定。",
      [("rules.py", "規則，畫面與分析共用同一份"), ("api/check.py", "檢查 API"), ("tests/test_rules.py", "邊界值與壞資料")]),
     ("SQL 效能", "每晚只有一部分病人有新結果，直接用代碼找到同一個人，比他自己以前的就好。",
      f"只拿今晚的結果來比。{ms(Q['cut'])} 毫秒就跑完，可是 {Q['tonight']:,} 筆都找不到上一次，程式也不會報錯。",
@@ -175,7 +177,7 @@ Path("how.html").write_text(f"""<!doctype html>
 <html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><link rel="icon" href="data:,">
 <title>專案說明：檢驗結果審核工作台</title><style>{CSS}</style></head><body>
 <header><div class="w"><h1>檢驗結果審核工作台</h1><p>醫檢師發報告前，用它檢查鉀離子的結果合不合理。</p>
-<a class="go" href="index.html">打開審核工作台</a><a class="more" href="https://github.com/hh123456tw/lab-result-review">在 GitHub 看程式碼</a></div></header>
+<a class="go" href="index.html">打開審核工作台</a><a class="more" href="https://github.com/hh123456tw/delta-check-demo">在 GitHub 看程式碼</a></div></header>
 <main class="w"><section id="about"><h2>這個專案在做什麼</h2><div class="about"><div><p>鉀太高或太低可能危及生命。但數字突然變很多，也可能是抽血、檢體或標籤出了問題，不一定是病人真的變化。</p>
 <p>這個工作台會拿病人上一次的結果來比，把需要注意的排在前面，並說明原因。要放行還是複檢，由醫檢師決定。</p>
 <p>資料來自公開的去識別化住院資料 MIMIC-IV Demo，共 100 位病人。</p></div><a href="index.html"><img src="product-first.png" width="1280" height="800" alt="審核工作台畫面：左邊是待審清單，右邊是這一筆的結果、趨勢和建議"></a></div></section>
