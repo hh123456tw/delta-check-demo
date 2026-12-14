@@ -2,7 +2,7 @@
 import numpy as np
 from sklearn.metrics import roc_auc_score
 
-from hb_risk import MODELS, table
+from experiments.hb_risk import MODELS, table
 
 x = table()
 people = x.subject_id.unique()

@@ -1,7 +1,7 @@
 """風險預測的資料表：答案要算對，而且不能偷看未來。數值是編的。"""
 import pandas as pd
 
-from hb_risk import HB, OTHERS, table
+from experiments.hb_risk import HB, OTHERS, table
 
 
 def make(tmp_path, rows):

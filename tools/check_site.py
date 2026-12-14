@@ -1,4 +1,4 @@
-"""開本機伺服器（含 API），實際操作兩頁並截圖。從專案根目錄執行；後面加網址就改成檢查線上版。"""
+"""開本機伺服器（含 API），實際操作兩頁並截圖。從專案根目錄執行：python -m tools.check_site；後面加網址就改成檢查線上版。"""
 import json
 import re
 import sys

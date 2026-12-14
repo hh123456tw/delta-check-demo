@@ -1,4 +1,4 @@
-"""產生 index.html（審核工作台）與 data/rules.json（門檻的數字，給 build_how.py 用）。從專案根目錄執行。
+"""產生 index.html（審核工作台）與 data/rules.json（門檻的數字，給 build_how.py 用）。從專案根目錄執行：python -m tools.build_page。
 
 數字全部現算。"""
 import csv
@@ -13,8 +13,8 @@ from pathlib import Path
 import pandas as pd
 
 import rules
-import swap
 from delta import POTASSIUM, load, pairs
+from experiments import swap
 from sop import load as load_sop
 
 # ---------- 數字 ----------

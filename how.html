@@ -443,7 +443,7 @@ def test_a_broken_previous_result_never_hides_a_critical_one(bad):
     with pytest.raises(BadInput):
         check(OK | bad)</pre></details></div></details><details class="step" id="p3"><summary><h3><span>3</span>SQL 效能</h3><small>從 2,831 毫秒改到 54 毫秒</small></summary>
 <div class="choose"><div class="mine"><h3>我的決定</h3><p>每晚只有一部分病人有新結果，直接用代碼找到同一個人，比他自己以前的就好。</p></div><div class="not"><h3>沒有這樣做</h3><p>只拿今晚的結果來比。71 毫秒就跑完，可是 3,000 筆都找不到上一次，程式也不會報錯。</p></div></div><div class="chart"><div class="bars"><div class="row dim"><span>300 萬筆全部比</span><i><b style="width:100.0%"></b></i><strong>2,831 毫秒</strong></div><div class="row dim"><span>只比今晚的病人</span><i><b style="width:18.9%"></b></i><strong>535 毫秒</strong></div><div class="row "><span>再加索引</span><i><b style="width:1.9%"></b></i><strong>54 毫秒</strong></div></div></div>
-<div class="check"><h3>測試結果</h3><dl><div><dt>52 倍</dt><dd>全部比和加索引後的差距</dd></div><div><dt>3,000</dt><dd>筆，和全部比完的結果一樣</dd></div></dl><p class="limit"><b>還不能保證的</b>300 萬筆是產生出來的資料，用 SQLite 測的。換到 SQL Server 或 Oracle，時間函數要改，速度也要重測。</p></div><div class="code"><details><summary><code>nightly_demo.py</code>四種寫法與執行計畫</summary><pre tabindex="0">&quot;&quot;&quot;每晚只有約 3,000 筆新結果，卻要和歷史的 300 萬筆比。比較四種寫法的時間，並核對結果。資料是編的。&quot;&quot;&quot;
+<div class="check"><h3>測試結果</h3><dl><div><dt>52 倍</dt><dd>全部比和加索引後的差距</dd></div><div><dt>3,000</dt><dd>筆，和全部比完的結果一樣</dd></div></dl><p class="limit"><b>還不能保證的</b>300 萬筆是產生出來的資料，用 SQLite 測的。換到 SQL Server 或 Oracle，時間函數要改，速度也要重測。</p></div><div class="code"><details><summary><code>experiments/nightly_demo.py</code>四種寫法與執行計畫</summary><pre tabindex="0">&quot;&quot;&quot;每晚只有約 3,000 筆新結果，卻要和歷史的 300 萬筆比。比較四種寫法的時間，並核對結果。資料是編的。&quot;&quot;&quot;
 import random
 import sqlite3
 import statistics
@@ -533,7 +533,7 @@ if __name__ == &quot;__main__&quot;:
         n = sum(light(r[&quot;prev&quot;], r[&quot;value&quot;]) == color for r in ready)
         print(f&quot;{color}燈 {n}，每 100 筆約 {n / len(ready) * 100:.1f}&quot;)</pre></details></div></details><details class="step" id="p4"><summary><h3><span>4</span>風險預測</h3><small>試過一個模型，目前不用</small></summary>
 <div class="choose"><div class="mine"><h3>我的決定</h3><p>預測 72 小時內血紅素會不會掉 2 以上。這件事夠危急，發生的次數也夠多。</p></div><div class="not"><h3>沒有這樣做</h3><p>預測鉀會不會變成危急值。能和上一次比較的只有 5 位病人發生過，太少了。</p></div></div><div class="chart"><h3>分辨得準不準（AUC）</h3><p class="note">找一筆後來有掉的、一筆沒掉的，看模型有沒有把有掉的那筆排在前面。0.5 是亂猜，1 是全對。</p><div class="bars"><div class="row dim"><span>複雜模型：考看過的病人</span><i><b style="width:81.2%"></b></i><strong>0.81</strong></div><div class="row "><span>複雜模型：考沒看過的病人</span><i><b style="width:74.3%"></b></i><strong>0.74</strong></div><div class="row "><span>簡單方法：只看血紅素</span><i><b style="width:75.9%"></b></i><strong>0.76</strong></div></div><p class="note">換成沒看過的病人，複雜模型沒有贏過只看血紅素，所以先不用。</p><h3>病人多一點會不會比較準</h3><p class="note">會。到 80 位病人時，兩個已經差不多，以後院內資料多一點可以再試。這張圖另外跑了 60 輪，數字和上面差一點點。</p><svg viewBox="0 0 560 230" role="img" aria-label="病人數越多，複雜模型分數越高，80 位時追平只看血紅素"><line x1="46" x2="384" y1="196.0" y2="196.0" class="grid"/><text x="38" y="200.0" text-anchor="end">0.70</text><line x1="46" x2="384" y1="144.6" y2="144.6" class="grid"/><text x="38" y="148.6" text-anchor="end">0.72</text><line x1="46" x2="384" y1="93.1" y2="93.1" class="grid"/><text x="38" y="97.1" text-anchor="end">0.74</text><line x1="46" x2="384" y1="41.7" y2="41.7" class="grid"/><text x="38" y="45.7" text-anchor="end">0.76</text><text x="46.0" y="218" text-anchor="middle">20 位</text><text x="158.7" y="218" text-anchor="middle">40 位</text><text x="271.3" y="218" text-anchor="middle">60 位</text><text x="384.0" y="218" text-anchor="middle">80 位</text><polyline class="base" points="46.0,53.5 158.7,53.5 271.3,53.5 384.0,53.5"/><circle class="base" cx="46.0" cy="53.5" r="4"><title>0.755</title></circle><circle class="base" cx="158.7" cy="53.5" r="4"><title>0.755</title></circle><circle class="base" cx="271.3" cy="53.5" r="4"><title>0.755</title></circle><circle class="base" cx="384.0" cy="53.5" r="4"><title>0.755</title></circle><text class="name" x="394.0" y="48.5">簡單方法 0.755</text><polyline class="main" points="46.0,170.5 158.7,126.8 271.3,97.0 384.0,59.7"/><circle class="main" cx="46.0" cy="170.5" r="4"><title>0.710</title></circle><circle class="main" cx="158.7" cy="126.8" r="4"><title>0.727</title></circle><circle class="main" cx="271.3" cy="97.0" r="4"><title>0.739</title></circle><circle class="main" cx="384.0" cy="59.7" r="4"><title>0.753</title></circle><text class="name" x="394.0" y="74.7">複雜模型 0.753</text></svg></div>
-<div class="check"><h3>測試結果</h3><dl><div><dt>234</dt><dd>次血紅素掉 2 以上，來自 69 位病人</dd></div><div><dt>60 輪</dt><dd>每輪換一批病人來考</dd></div></dl><p class="limit"><b>還不能保證的</b>資料只有 100 位住院病人，不能直接拿去用在健檢。血紅素掉了也不一定是出血。</p></div><div class="code"><details><summary><code>hb_risk.py</code>資料表、模型與兩種切法</summary><pre tabindex="0">&quot;&quot;&quot;風險預測：看目前的檢驗，預測 72 小時內血紅素會不會掉 2 g/dL 以上。資料：MIMIC-IV Demo，100 位住院病人。&quot;&quot;&quot;
+<div class="check"><h3>測試結果</h3><dl><div><dt>234</dt><dd>次血紅素掉 2 以上，來自 69 位病人</dd></div><div><dt>60 輪</dt><dd>每輪換一批病人來考</dd></div></dl><p class="limit"><b>還不能保證的</b>資料只有 100 位住院病人，不能直接拿去用在健檢。血紅素掉了也不一定是出血。</p></div><div class="code"><details><summary><code>experiments/hb_risk.py</code>資料表、模型與兩種切法</summary><pre tabindex="0">&quot;&quot;&quot;風險預測：看目前的檢驗，預測 72 小時內血紅素會不會掉 2 g/dL 以上。資料：MIMIC-IV Demo，100 位住院病人。&quot;&quot;&quot;
 import numpy as np
 import pandas as pd
 from sklearn.ensemble import HistGradientBoostingClassifier
@@ -595,11 +595,11 @@ if __name__ == &quot;__main__&quot;:
             s = score(x, cols, make, by_patient)
             print(f&quot;{name}｜{&#x27;照病人切&#x27; if by_patient else &#x27;隨機切&#x27;}：AUC {s[:, 0].mean():.2f}（{s[:, 0].min():.2f}～{s[:, 0].max():.2f}），平均精確率 {s[:, 1].mean():.2f}&quot;)
     mixed = np.random.default_rng(0).permutation(x.y.values)
-    print(f&quot;答案打亂重跑：AUC {score(x, ALL, MODELS[&#x27;梯度提升樹&#x27;][1], y=mixed, rounds=5)[:, 0].mean():.2f}（應該接近 0.5）&quot;)</pre></details><details><summary><code>hb_more_patients.py</code>病人數與分數</summary><pre tabindex="0">&quot;&quot;&quot;資料夠不夠：每輪留 20 位病人當考題，用 20、40、60、80 位病人學，看分數有沒有上升。&quot;&quot;&quot;
+    print(f&quot;答案打亂重跑：AUC {score(x, ALL, MODELS[&#x27;梯度提升樹&#x27;][1], y=mixed, rounds=5)[:, 0].mean():.2f}（應該接近 0.5）&quot;)</pre></details><details><summary><code>experiments/hb_more_patients.py</code>病人數與分數</summary><pre tabindex="0">&quot;&quot;&quot;資料夠不夠：每輪留 20 位病人當考題，用 20、40、60、80 位病人學，看分數有沒有上升。&quot;&quot;&quot;
 import numpy as np
 from sklearn.metrics import roc_auc_score
 
-from hb_risk import MODELS, table
+from experiments.hb_risk import MODELS, table
 
 x = table()
 people = x.subject_id.unique()
@@ -619,7 +619,7 @@ gap = np.array(got[&quot;梯度提升樹&quot;, 80]) - np.array(got[&quot;只看
 print(f&quot;80 位時，梯度提升樹減只看血紅素：平均 {gap.mean():+.3f}，{len(gap)} 輪中贏 {(gap &gt; 0).sum()} 輪，中間 95% 的輪次 {np.percentile(gap, 2.5):+.2f}～{np.percentile(gap, 97.5):+.2f}&quot;)</pre></details><details><summary><code>tests/test_hb_risk.py</code>沒有用到未來或別人的資料</summary><pre tabindex="0">&quot;&quot;&quot;風險預測的資料表：答案要算對，而且不能偷看未來。數值是編的。&quot;&quot;&quot;
 import pandas as pd
 
-from hb_risk import HB, OTHERS, table
+from experiments.hb_risk import HB, OTHERS, table
 
 
 def make(tmp_path, rows):
@@ -708,7 +708,7 @@ def answer(question, sop, ask):
         text = str(got.get(&quot;answer&quot;) or &quot;&quot;)
         if text and got.get(&quot;source&quot;) in found and not cited(text, got[&quot;source&quot;], got.get(&quot;quote&quot;), sop):
             return {&quot;answer&quot;: text, &quot;source&quot;: got[&quot;source&quot;], &quot;quote&quot;: got[&quot;quote&quot;]}
-    return {&quot;answer&quot;: NONE, &quot;source&quot;: None}</pre></details><details><summary><code>eval_llm.py</code>固定題目</summary><pre tabindex="0">&quot;&quot;&quot;用真的 LLM 考固定題庫：有寫的要答對並附對出處，沒寫的要說查不到。每題問 3 次。送出去的 SOP 是編的。&quot;&quot;&quot;
+    return {&quot;answer&quot;: NONE, &quot;source&quot;: None}</pre></details><details><summary><code>tools/eval_llm.py</code>固定題目</summary><pre tabindex="0">&quot;&quot;&quot;用真的 LLM 考固定題庫：有寫的要答對並附對出處，沒寫的要說查不到。每題問 3 次。送出去的 SOP 是編的。&quot;&quot;&quot;
 import json
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path

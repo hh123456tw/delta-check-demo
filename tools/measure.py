@@ -5,14 +5,14 @@ import statistics
 import time
 from pathlib import Path
 
-import hb_more_patients as more
-import nightly_demo as sql
 import pipeline
 from daily import daily
-from hb_risk import MODELS, score
+from experiments import hb_more_patients as more
+from experiments import nightly_demo as sql
+from experiments.hb_risk import MODELS, score
 from monitor import alerts, report
-from mutate import report as broken
 from pipeline import SIZE, Broken, lis, run
+from tools.mutate import report as broken
 
 out = {}
 source = lis(b"k" * 32)

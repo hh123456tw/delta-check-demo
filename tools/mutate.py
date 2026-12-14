@@ -21,8 +21,9 @@ BREAKS = {
 def run_tests(change=None):
     """回傳（通過幾個, 失敗幾個）。"""
     with tempfile.TemporaryDirectory() as tmp:
-        for name in ("delta.py", "rules.py", "pipeline.py", "deidentify.py", "hb_risk.py", "sop.py", "monitor.py", "daily.py", "llm.py"):
-            shutil.copy(name, tmp)
+        Path(tmp, "experiments").mkdir()
+        for name in ("delta.py", "rules.py", "pipeline.py", "deidentify.py", "experiments/hb_risk.py", "sop.py", "monitor.py", "daily.py", "llm.py"):
+            shutil.copy(name, Path(tmp, name))
         shutil.copytree("tests", Path(tmp, "tests"), ignore=shutil.ignore_patterns("__pycache__"))
         Path(tmp, "data").mkdir()
         shutil.copy("data/sop.md", Path(tmp, "data"))

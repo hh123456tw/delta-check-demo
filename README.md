@@ -20,16 +20,18 @@
 
 實線是已經會動的，虛線是還沒接的。LIS 目前是模擬的，網頁上的資料和 AI 挑的 SOP 是事先產生好的。
 
+首頁的 Python 檔是系統本身，建議先看 `rules.py`。`tools/` 用來產生網頁、檢查和量測，`experiments/` 是 SQL 效能、風險預測和模擬貼錯標籤的實驗。
+
 | 檔案 | 做什麼 |
 |---|---|
 | `rules.py`、`api/check.py` | 判斷規則和 API。畫面和分析都用同一份規則 |
 | `pipeline.py`、`deidentify.py` | 分批接收資料、斷線續抓、保留更正前的版本、病歷號換成代碼 |
 | `monitor.py`、`daily.py` | 檢查整批資料，不正常就整批擋下來 |
 | `sop.py` | AI 只挑 SOP 段落，畫面顯示原文 |
-| `nightly_demo.py` | 300 萬筆資料的 SQL 寫法比較 |
-| `hb_risk.py` | 試做血紅素下降的預測。沒有比簡單方法準，所以沒有採用 |
-| `product.template.html`、`build_page.py` | 審核工作台 |
-| `build_how.py` | 專案說明頁，數字讀自實際量測的結果 |
+| `experiments/nightly_demo.py` | 300 萬筆資料的 SQL 寫法比較 |
+| `experiments/hb_risk.py` | 試做血紅素下降的預測。沒有比簡單方法準，所以沒有採用 |
+| `product.template.html`、`tools/build_page.py` | 審核工作台 |
+| `tools/build_how.py` | 專案說明頁，數字讀自實際量測的結果 |
 
 ## 執行
 
@@ -46,11 +48,11 @@ python serve.py
 
 ```
 python -m pytest -q tests    # 自動測試
-python mutate.py             # 故意改壞 8 個地方，確認測試抓得到
-python check_site.py         # 用 Chrome 實際操作一遍，需要先安裝 Chrome；後面加網址可以檢查線上版
+python -m tools.mutate       # 故意改壞 8 個地方，確認測試抓得到
+python -m tools.check_site   # 用 Chrome 實際操作一遍，需要先安裝 Chrome；後面加網址可以檢查線上版
 ```
 
-`gen_picks.py` 和 `eval_llm.py` 會呼叫 DeepSeek，需要環境變數 `DEEPSEEK_API_KEY`。其他部分不需要金鑰。
+`tools/gen_picks.py` 和 `tools/eval_llm.py` 會呼叫 DeepSeek，需要環境變數 `DEEPSEEK_API_KEY`。其他部分不需要金鑰。
 
 ## 開發方式
 
